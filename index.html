@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>위험성평가 회의관리 5-39 통합</title>
+    <title>위험성평가 회의관리 5-40 통합</title>
     <style>
         :root {
             --navy: #07192c;
@@ -1089,7 +1089,30 @@
         .partner-media{position:relative}
         .admin-comment-preview{margin-top:18px}
         .admin-comment-preview h3{margin-bottom:10px}
-        </style>
+        
+.schedule-week-table{min-width:1450px}
+.schedule-week-table th,.schedule-week-table td{border:1px solid var(--line);vertical-align:top;text-align:center;padding:8px}
+.schedule-week-table th{background:#e8f4ec;color:#173b2b}
+.schedule-week-table .trade-cell{min-width:130px;font-weight:900;vertical-align:middle}
+.schedule-week-table .activity-cell{min-width:210px;text-align:left;white-space:normal}
+.schedule-week-table .leader-cell{min-width:110px}
+.schedule-week-table .day-cell{min-width:130px;background:#fff}
+.schedule-week-table .day-cell.on{background:#eff6ff}
+.schedule-week-table .day-cell input[type=checkbox]{width:20px;height:20px;margin:2px auto 6px;display:block}
+.schedule-week-table .day-detail{width:100%;min-height:54px;padding:6px;border:1px solid var(--line);border-radius:7px;resize:vertical;font-size:12px}
+.schedule-week-table .day-summary{display:block;min-height:38px;text-align:left;white-space:pre-wrap;font-size:12px;color:#334155}
+.schedule-source{display:inline-block;margin-top:6px;padding:3px 7px;border-radius:20px;background:#dcfce7;color:#166534;font-size:10px;font-weight:900}
+.schedule-accordion{display:grid;gap:10px;padding:14px}
+.schedule-accordion details{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.schedule-accordion summary{padding:14px 16px;cursor:pointer;font-weight:900;background:#f8fafc}
+.schedule-accordion-body{padding:14px}
+.schedule-day-grid{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;margin-top:12px}
+.schedule-day-card{border:1px solid var(--line);border-radius:9px;padding:9px;background:#f8fafc;min-height:92px}
+.schedule-day-card.on{background:#eff6ff;border-color:#93c5fd}
+.schedule-day-card b{display:block;margin-bottom:6px}
+.schedule-day-card span{font-size:12px;white-space:pre-wrap}
+@media(max-width:1100px){.schedule-day-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>/*!
 
@@ -1115,7 +1138,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </section>
     <div id="app" class="hidden">
         <header class="top">
-            <div class="brand">위험성평가 회의관리<small>5-39 INTEGRATED</small></div>
+            <div class="brand">위험성평가 회의관리<small>5-40 INTEGRATED</small></div>
             <nav class="nav"><button data-page="list">회의 목록</button><button data-page="material">자료 등록</button><button data-page="meeting" class="active">회의 진행</button></nav><span id="userName"></span><button id="logout" class="btn">로그아웃</button>
         </header>
         <section id="listPage" class="page">
@@ -1153,23 +1176,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                             <div id="companyPreviews" class="previews"></div>
                         </div>
                         <div id="partnerMaterial" class="partner-panel partner-only">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>차주 공정표</h2><button class="btn primary" type="button" onclick="addSchedule()">+ 행 추가</button></div>
-                            <div class="schedule-guide">
-                                <b>작성 안내</b> · 차주에 진행할 작업을 <b>작업 단위로 1행씩</b> 작성해주세요.
-                                <ul>
-                                    <li><b>작업명</b> : 공사명이 아닌 실제 작업 단위로 작성 (예: OO동 해체, 지하 터파기, 외벽 비계 설치)</li>
-                                    <li><b>작업위치</b> : 주소(지번)만 쓰지 말고 <b>현장 내 위치까지</b> 구체적으로 작성 (예: 지번 / 동·층·방향·구간)</li>
-                                    <li><b>투입 인원</b> : 평상시 투입되는 기본 인원 수 작성</li>
-                                    <li><b>추가 인원</b> : 전주 대비 <b>증원되는 인원</b> 또는 <b>신호수·유도자·감시자 등 안전인력</b>을 직종과 인원으로 작성, 없으면 비워두기</li>
-                                    <li><b>투입장비</b> : 장비명 + 규격 + 대수로 작성 (예: 굴착기 0.6㎥ 2대)</li>
-                                    <li><b>추가 장비</b> : 차주에 <b>신규 반입되거나 추가되는 장비</b>만 작성, 없으면 비워두기</li>
-                                    <li><b>공정</b> : 현재 진행 단계나 층·구간 (예: 8층 해체, 기초 타설 50%)</li>
-                                    <li><b>특이사항</b> : 작업방법 변경, 고위험작업, 동시작업, 장비 반입·해체 일정 등 회의에서 공유가 필요한 내용</li>
-                                </ul>
-                                <div class="warn">※ 추가 인원·장비는 기본 투입분과 구분해 작성해야 회의에서 위험요인을 정확히 검토할 수 있습니다.</div>
-                            </div>
-                            <div class="table-wrap" style="margin-bottom:24px"><table class="tbl schedule-table"><thead><tr><th>작업명</th><th>작업위치</th><th>투입 인원<br><small>(추가 인원)</small></th><th>투입장비<br><small>(추가 장비)</small></th><th>공정</th><th>특이사항</th><th>관리</th></tr></thead><tbody id="scheduleBodyPartner"></tbody></table></div>
-                            <h2>금주 위험성평가자료</h2>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>차주 공정표</h2><button class="btn primary" type="button" onclick="addSchedule()">+ 공종 추가</button></div>
+<div class="schedule-guide"><b>작성 안내</b> · 작업허가서(XLSX)를 등록하면 작업 공종, 요일, 허가 작업의 작업활동을 자동으로 불러옵니다. 자동 작성 후 요일별 상세공정을 직접 보완할 수 있습니다.<div class="warn">※ 작업허가서 재등록 시 자동 불러온 공정표만 교체되며, 직접 추가한 행은 유지됩니다.</div></div>
+<div class="table-wrap" style="margin-bottom:24px"><table class="tbl schedule-week-table"><thead id="scheduleHeadPartner"></thead><tbody id="scheduleBodyPartner"></tbody></table></div>
+<h2>금주 위험성평가자료</h2>
                             <div id="excelDrop" class="excel-drop">위험성평가 XLSX 파일을 끌어 놓거나 클릭해 등록<br><small>파일 1개</small></div><input id="excelFile" type="file" accept=".xlsx,.xls" hidden>
                             <div id="excelState"></div>
                             <div id="excelImportState" class="import-state hidden"></div>
@@ -1204,11 +1214,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 </aside>
                 <main>
                     <div style="color:#047857;font-weight:900;margin-bottom:8px">● DB 연결됨</div>
-                    <div class="steps"><button class="step active" data-view="field"><small>STEP 01</small>전주 이행여부</button><button class="step" data-view="risk"><small>STEP 02</small>금주 위험성평가</button><button class="step" data-view="finding"><small>STEP 03</small>금주 업체 전달사항</button><button class="step" data-view="next"><small>STEP 04</small>차주 점검 지정</button></div>
+                    <div class="steps"><button class="step active" data-view="schedule"><small>STEP 01</small>차주 공정표</button><button class="step" data-view="field"><small>STEP 02</small>전주 이행여부</button><button class="step" data-view="risk"><small>STEP 03</small>금주 위험성평가</button><button class="step" data-view="next"><small>STEP 04</small>차주 점검 지정</button></div>
                     <div class="meeting-hero"><b id="meetingLabel" style="color:#047857"></b>
                         <h1 id="meetingCompanyTitle"></h1>
                     </div>
-                    <section id="field" class="view active">
+                    <section id="schedule" class="view active"><div class="panel"><div class="panel-head"><h2>차주 공정표</h2><small style="color:#64748b;font-weight:800">협력사 작성 · PTW 자동 반영 · 회의 중 직접 수정</small></div><div id="scheduleAccordion" class="schedule-accordion"></div></div></section>
+                      <section id="field" class="view">
                         <div class="panel">
                             <div class="panel-head">
                                 <h2>전주 선정 위험요인 현장 이행결과</h2>
@@ -1236,10 +1247,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         </div>
                     </section>
                     <section id="risk" class="view">
-                        <div class="panel">
-                            <div class="panel-head"><h2>차주 공정표</h2><small style="color:#64748b;font-weight:800">협력사 자료등록에서 작성</small></div>
-                            <div class="table-wrap"><table class="tbl schedule-table"><thead><tr><th>작업명</th><th>작업위치</th><th>투입 인원<br><small>(추가 인원)</small></th><th>투입장비<br><small>(추가 장비)</small></th><th>공정</th><th>특이사항</th></tr></thead><tbody id="scheduleBodyRisk"></tbody></table></div>
-                        </div>
                         <div id="ptwPanel" class="panel">
                             <div class="panel-head">
                                 <h2>금주 PTW 위험성평가</h2>
@@ -1713,10 +1720,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     body: file
                 });
             if (!res.ok) throw Error(await res.text());
-            await api('/rest/v1/attachments', {
+            const attachmentRows = await api('/rest/v1/attachments', {
                 method: 'POST',
                 headers: {
-                    Prefer: 'return=minimal'
+                    Prefer: 'return=representation'
                 },
                 body: JSON.stringify({
                     meeting_id: materialMeeting.id,
@@ -1731,7 +1738,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     uploaded_by: profile.id
                 })
             });
-            if (type === 'risk_document') await importRiskExcel(file);
+            if (type === 'risk_document') await importRiskExcel(file, attachmentRows?.[0]?.id || null);
             await loadPartnerMaterial();
             setMaterialStatus('saved', '업로드 완료 !');
             toast(type === 'risk_document' ? '위험성평가 파일과 항목을 등록했습니다.' : '이행결과 사진을 등록했습니다.')
@@ -1932,7 +1939,7 @@ ${target.meeting_date} · ${target.title}
         }
         async function selectCompanyFromMenu(cid) {
             // 왼쪽 업체 목록에서 업체를 선택하면 해당 업체의 STEP 01부터 시작합니다.
-            showMeetingStep('field');
+            showMeetingStep('schedule');
             await selectPart(cid);
         }
         async function selectPart(cid) {
@@ -1947,70 +1954,26 @@ ${target.meeting_date} · ${target.title}
             await renderAll()
         }
 
-        const SCHEDULE_FIELDS = ['work_name','location','workers','extra_workers','equipment','extra_equipment','process','note'];
-        let partnerSchedules = [], meetingSchedules = [], scheduleEditing = null, scheduleError = '';
-        function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
-        async function fetchSchedules(meetingId, companyId) {
-            return api(`/rest/v1/work_schedules?meeting_id=eq.${meetingId}&company_id=eq.${companyId}&select=*&order=sort_order.asc,created_at.asc`);
-        }
-        function scheduleCell(main, extra) { return `${esc(main || '-')}${extra ? `<br><small>(${esc(extra)})</small>` : ''}` }
-        function scheduleViewRow(r, editable) {
-            return `<tr><td>${esc(r.work_name || '-')}</td><td>${esc(r.location || '-')}</td><td>${scheduleCell(r.workers, r.extra_workers)}</td><td>${scheduleCell(r.equipment, r.extra_equipment)}</td><td>${esc(r.process || '-')}</td><td>${esc(r.note || '-')}</td>${editable ? `<td><div class="risk-actions"><button class="btn" type="button" onclick="editSchedule('${r.id}')">수정</button><button class="btn" type="button" onclick="deleteSchedule('${r.id}')">삭제</button></div></td>` : ''}</tr>`
-        }
-        function scheduleEditRow(r) {
-            const v = k => esc(r?.[k] || '');
-            return `<tr><td><input id="sch-work_name" value="${v('work_name')}" placeholder="작업명"></td><td><textarea id="sch-location" placeholder="지번 / 동·층·구간">${v('location')}</textarea></td><td><input id="sch-workers" value="${v('workers')}" placeholder="기본 인원 (예: 3명)"><input id="sch-extra_workers" value="${v('extra_workers')}" placeholder="추가 인원 (예: 유도자 1명)"></td><td><input id="sch-equipment" value="${v('equipment')}" placeholder="기본 장비 (예: 굴착기 2대)"><input id="sch-extra_equipment" value="${v('extra_equipment')}" placeholder="추가 장비 (예: 굴착기 1대)"></td><td><input id="sch-process" value="${v('process')}" placeholder="공정"></td><td><textarea id="sch-note" placeholder="특이사항">${v('note')}</textarea></td><td><div class="risk-actions"><button class="btn primary" type="button" onclick="saveSchedule()">저장</button><button class="btn" type="button" onclick="cancelSchedule()">취소</button></div></td></tr>`
-        }
-        const scheduleTableError = cols => `<tr><td class="schedule-empty" colspan="${cols}">공정표를 불러오지 못했습니다. work_schedules 테이블 생성 여부를 확인해주세요.</td></tr>`;
-        async function loadPartnerSchedules() {
-            scheduleEditing = null;
-            try { partnerSchedules = await fetchSchedules(materialMeeting.id, profile.company_id); scheduleError = '' }
-            catch (e) { partnerSchedules = []; scheduleError = e.message; console.warn('공정표 조회 실패:', e) }
-            renderPartnerSchedules()
-        }
-        function renderPartnerSchedules() {
-            if (!$('scheduleBodyPartner')) return;
-            if (scheduleError) return $('scheduleBodyPartner').innerHTML = scheduleTableError(7);
-            let html = partnerSchedules.map(r => scheduleEditing === r.id ? scheduleEditRow(r) : scheduleViewRow(r, true)).join('');
-            if (scheduleEditing === 'new') html += scheduleEditRow(null);
-            $('scheduleBodyPartner').innerHTML = html || '<tr><td class="schedule-empty" colspan="7">등록된 공정표가 없습니다. [+ 행 추가]로 작성해주세요.</td></tr>'
-        }
-        async function loadMeetingSchedules() {
-            if (!$('scheduleBodyRisk')) return;
-            try {
-                meetingSchedules = await fetchSchedules(meeting.id, part.company_id);
-                $('scheduleBodyRisk').innerHTML = meetingSchedules.map(r => scheduleViewRow(r, false)).join('') || '<tr><td class="schedule-empty" colspan="6">협력사가 등록한 공정표가 없습니다.</td></tr>'
-            } catch (e) { $('scheduleBodyRisk').innerHTML = scheduleTableError(6) }
-        }
-        function addSchedule() {
-            if (!materialMeeting || !profile?.company_id) return toast('회의를 먼저 선택해주세요.');
-            if (scheduleError) return toast('공정표 테이블(work_schedules)을 먼저 생성해주세요.');
-            scheduleEditing = 'new'; renderPartnerSchedules();
-            setTimeout(() => $('sch-work_name')?.focus(), 0)
-        }
-        function editSchedule(id) { scheduleEditing = id; renderPartnerSchedules() }
-        function cancelSchedule() { scheduleEditing = null; renderPartnerSchedules() }
-        async function saveSchedule() {
-            const body = {};
-            SCHEDULE_FIELDS.forEach(k => body[k] = ($('sch-' + k)?.value || '').trim());
-            if (!body.work_name) return toast('작업명을 입력해주세요.');
-            body.updated_by = profile.id; body.updated_at = new Date().toISOString();
-            setMaterialStatus('saving', '공정표 저장중...');
-            try {
-                if (scheduleEditing === 'new') await api('/rest/v1/work_schedules', {method:'POST', headers:{Prefer:'return=minimal'}, body: JSON.stringify({...body, meeting_id: materialMeeting.id, company_id: profile.company_id, sort_order: partnerSchedules.length + 1, created_by: profile.id})});
-                else await api(`/rest/v1/work_schedules?id=eq.${scheduleEditing}`, {method:'PATCH', headers:{Prefer:'return=minimal'}, body: JSON.stringify(body)});
-                await loadPartnerSchedules();
-                setMaterialStatus('saved', '공정표 저장 완료 !')
-            } catch (e) { setMaterialStatus('error', '공정표 저장 실패'); toast('공정표 저장 실패: ' + e.message) }
-        }
-        async function deleteSchedule(id) {
-            const r = partnerSchedules.find(x => x.id === id);
-            if (!confirm(`공정표 행을 삭제할까요?\n${r?.work_name || ''}`)) return;
-            try {
-                await api(`/rest/v1/work_schedules?id=eq.${id}`, {method:'DELETE', headers:{Prefer:'return=minimal'}});
-                await loadPartnerSchedules(); toast('공정표 행을 삭제했습니다.')
-            } catch (e) { toast('공정표 삭제 실패: ' + e.message) }
-        }
+        const DAY_COLS = [15,18,20,24,27,32,35];
+        let partnerSchedules=[], meetingSchedules=[], scheduleEditing=null, scheduleError='';
+        function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+        function scheduleWeekDates(baseDate){const d=new Date(baseDate+'T00:00:00'),day=d.getDay(),add=(5-day+7)%7||7,first=new Date(d);first.setDate(d.getDate()+add);return Array.from({length:7},(_,i)=>{let x=new Date(first);x.setDate(first.getDate()+i);return{date:x.toISOString().slice(0,10),label:`${x.getMonth()+1}/${x.getDate()} (${['일','월','화','수','목','금','토'][x.getDay()]})`,selected:false,detail:''}})}
+        function normalizeDays(r){let days=Array.isArray(r.work_days)?r.work_days:[];const defaults=scheduleWeekDates((materialMeeting||meeting).meeting_date);return defaults.map((d,i)=>({...d,...(days[i]||{})}))}
+        async function fetchSchedules(meetingId,companyId){return api(`/rest/v1/work_schedules?meeting_id=eq.${meetingId}&company_id=eq.${companyId}&select=*&order=sort_order.asc,created_at.asc`)}
+        function scheduleHeader(target,editable){const dates=scheduleWeekDates((materialMeeting||meeting).meeting_date);$(target).innerHTML=`<tr><th>작업공종</th><th>세부공종</th><th>작업활동</th><th>TBM 리더</th>${dates.map(d=>`<th>${d.label}</th>`).join('')}${editable?'<th>관리</th>':''}</tr>`}
+        function schedulePartnerRow(r){const edit=scheduleEditing===r.id||scheduleEditing==='new'&&r.id==='new',days=normalizeDays(r),acts=Array.isArray(r.work_activities)?r.work_activities.join('\n'):'';if(edit)return `<tr data-id="${r.id}"><td><input id="sch-major" value="${esc(r.major_trade||'')}"></td><td><input id="sch-detail" value="${esc(r.detail_trade||r.work_name||'')}"></td><td><textarea id="sch-activities">${esc(acts)}</textarea></td><td><input id="sch-leader" value="${esc(r.tbm_leader||'')}"></td>${days.map((d,i)=>`<td class="day-cell ${d.selected?'on':''}"><input id="sch-day-${i}" type="checkbox" ${d.selected?'checked':''} onchange="this.closest('td').classList.toggle('on',this.checked)"><textarea id="sch-detail-${i}" class="day-detail" placeholder="요일별 상세공정">${esc(d.detail||'')}</textarea></td>`).join('')}<td><button class="btn primary" onclick="saveSchedule()">저장</button><button class="btn" onclick="cancelSchedule()">취소</button></td></tr>`;return `<tr><td class="trade-cell">${esc(r.major_trade||'-')}</td><td class="trade-cell">${esc(r.detail_trade||r.work_name||'-')}<span class="schedule-source">${r.source_type==='ptw_import'?'PTW 자동':'직접입력'}</span></td><td class="activity-cell">${esc(acts||'-').replace(/\n/g,'<br>')}</td><td class="leader-cell">${esc(r.tbm_leader||'-')}</td>${days.map(d=>`<td class="day-cell ${d.selected?'on':''}"><b>${d.selected?'작업':'-'}</b><span class="day-summary">${esc(d.detail||'').replace(/\n/g,'<br>')}</span></td>`).join('')}<td><button class="btn" onclick="editSchedule('${r.id}')">수정</button><button class="btn" onclick="deleteSchedule('${r.id}')">삭제</button></td></tr>`}
+        async function loadPartnerSchedules(){scheduleEditing=null;try{partnerSchedules=await fetchSchedules(materialMeeting.id,profile.company_id);scheduleError=''}catch(e){partnerSchedules=[];scheduleError=e.message}renderPartnerSchedules()}
+        function renderPartnerSchedules(){scheduleHeader('scheduleHeadPartner',true);if(scheduleError)return $('scheduleBodyPartner').innerHTML=`<tr><td colspan="12">공정표 오류: ${esc(scheduleError)}</td></tr>`;let rows=[...partnerSchedules];if(scheduleEditing==='new')rows.push({id:'new',work_days:scheduleWeekDates(materialMeeting.meeting_date),source_type:'manual'});$('scheduleBodyPartner').innerHTML=rows.map(schedulePartnerRow).join('')||'<tr><td colspan="12" class="schedule-empty">등록된 공정표가 없습니다. 작업허가서 등록 또는 공종 추가를 이용해주세요.</td></tr>'}
+        async function loadMeetingSchedules(){try{meetingSchedules=await fetchSchedules(meeting.id,part.company_id)}catch(e){meetingSchedules=[]}renderMeetingSchedules()}
+        function renderMeetingSchedules(){if(!$('scheduleAccordion'))return;$('scheduleAccordion').innerHTML=meetingSchedules.map((r,idx)=>{const days=normalizeDays(r),acts=Array.isArray(r.work_activities)?r.work_activities:[];return `<details ${idx===0?'open':''}><summary>${esc(r.detail_trade||r.work_name||'-')} · ${days.filter(d=>d.selected).map(d=>d.label).join(', ')||'요일 미선택'}</summary><div class="schedule-accordion-body"><b>작업공종</b> ${esc(r.major_trade||'-')} &nbsp; <b>TBM 리더</b> ${esc(r.tbm_leader||'-')}<p><b>작업활동</b><br>${acts.map(esc).join('<br>')||'-'}</p><div class="schedule-day-grid">${days.map(d=>`<div class="schedule-day-card ${d.selected?'on':''}"><b>${d.label}</b><span>${d.selected?esc(d.detail||'작업 예정'):'-'}</span></div>`).join('')}</div>${profile?.role==='admin'?`<div style="margin-top:12px"><button class="btn" onclick="editMeetingSchedule('${r.id}')">회의 중 수정</button></div>`:''}</div></details>`}).join('')||'<div class="schedule-empty">협력사가 등록한 차주 공정표가 없습니다.</div>'}
+        function addSchedule(){if(scheduleError)return toast('공정표 DB를 확인해주세요.');scheduleEditing='new';renderPartnerSchedules();setTimeout(()=>$('sch-major')?.focus(),0)}
+        function editSchedule(id){scheduleEditing=id;renderPartnerSchedules()}
+        function cancelSchedule(){scheduleEditing=null;renderPartnerSchedules()}
+        function editMeetingSchedule(id){materialMeeting=meeting;partnerSchedules=meetingSchedules;showPage('material');$('partnerMaterial').classList.add('show');scheduleEditing=id;renderPartnerSchedules();toast('회의 중 수정 화면을 열었습니다.')}
+        async function saveSchedule(){const original=scheduleEditing==='new'?null:partnerSchedules.find(x=>x.id===scheduleEditing),days=normalizeDays(original||{}).map((d,i)=>({...d,selected:$(`sch-day-${i}`).checked,detail:$(`sch-detail-${i}`).value.trim()})),body={major_trade:$('sch-major').value.trim(),detail_trade:$('sch-detail').value.trim(),work_name:$('sch-detail').value.trim(),tbm_leader:$('sch-leader').value.trim(),work_activities:$('sch-activities').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean),work_days:days,source_type:original?.source_type||'manual',updated_by:profile.id,updated_at:new Date().toISOString()};if(!body.detail_trade)return toast('세부공종을 입력해주세요.');if(scheduleEditing==='new')await api('/rest/v1/work_schedules',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...body,meeting_id:materialMeeting.id,company_id:profile.company_id,sort_order:partnerSchedules.length+1,created_by:profile.id})});else await api(`/rest/v1/work_schedules?id=eq.${scheduleEditing}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});await loadPartnerSchedules();toast('차주 공정표를 저장했습니다.')}
+        async function deleteSchedule(id){if(!confirm('공정표 행을 삭제할까요?'))return;await api(`/rest/v1/work_schedules?id=eq.${id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});await loadPartnerSchedules();toast('공정표 행을 삭제했습니다.')}
+        function extractPtwSchedule(rows){let header=-1;for(let i=0;i<rows.length;i++){if(cleanExcelText(rows[i][0])==='작업공종'&&cleanExcelText(rows[i][6])==='세부공종'){header=i;break}}if(header<0)return[];const dayCols=[15,18,20,24,27,32,35],labels=dayCols.map(c=>cleanExcelText(rows[header][c])),activityMap={};for(let i=0;i<rows.length;i++){let sub=cleanExcelText(rows[i][0]),act=cleanExcelText(rows[i][8]);if(['세부공종',''].includes(sub)||!act||act==='작업활동')continue;(activityMap[sub]??=[]).push(act)}const result=[];for(let i=header+1;i<Math.min(header+30,rows.length);i++){let major=cleanExcelText(rows[i][0]),detail=cleanExcelText(rows[i][6]);if(!major||!detail||detail==='세부공종')break;let days=dayCols.map((c,j)=>({date:'',label:labels[j]||`요일${j+1}`,selected:Boolean(cleanExcelText(rows[i][c])),detail:''}));result.push({major_trade:major,detail_trade:detail,work_name:detail,tbm_leader:cleanExcelText(rows[i][13]),work_days:days,work_activities:[...new Set(activityMap[detail]||[])],source_type:'ptw_import'})}return result}
+        async function importPtwSchedule(rows,attachmentId){const schedules=extractPtwSchedule(rows);if(!schedules.length)return 0;await api(`/rest/v1/work_schedules?meeting_id=eq.${materialMeeting.id}&company_id=eq.${profile.company_id}&source_type=eq.ptw_import`,{method:'DELETE',headers:{Prefer:'return=minimal'}});await api('/rest/v1/work_schedules',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(schedules.map((x,i)=>({...x,meeting_id:materialMeeting.id,company_id:profile.company_id,sort_order:i+1,source_attachment_id:attachmentId,created_by:profile.id,updated_by:profile.id})))});return schedules.length}
         function setPtwOpen(open) {
             $('ptwPanel').classList.toggle('collapsed', !open);
             $('ptwToggle').textContent = open ? '접기 ▲' : '펼치기 ▼';
@@ -2049,6 +2012,7 @@ ${target.meeting_date} · ${target.title}
             return checks.filter(c => c.risk_item_id === rid && c.result === res).length
         }
         async function renderAll() {
+            renderMeetingSchedules();
             await renderField();
             renderRisk();
             await renderFinding();
@@ -2189,7 +2153,7 @@ ${target.meeting_date} · ${target.title}
             }
             throw Error('작업 위험성 평가 표의 열 제목을 찾지 못했습니다.')
         }
-        async function importRiskExcel(file) {
+        async function importRiskExcel(file, attachmentId = null) {
             if (!window.XLSX) throw Error('Excel 분석 모듈을 불러오지 못했습니다.');
             showImportState('Excel 분석중...');
             let data = await file.arrayBuffer(),
@@ -2203,6 +2167,7 @@ ${target.meeting_date} · ${target.title}
                 }),
                 col = findHeaderColumns(rows),
                 items = [];
+            const scheduleCount = await importPtwSchedule(rows, attachmentId);
             for (let i = col.headerRow + 1; i < rows.length; i++) {
                 let r = rows[i],
                     kind = cleanExcelText(r[col.kind]);
