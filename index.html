@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>위험성평가 회의관리 5-53 통합</title>
+    <title>위험성평가 회의관리 5-54 통합</title>
     <style>
         :root {
             --navy: #07192c;
@@ -1228,7 +1228,71 @@
 .day-work-toggle.on{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}
 .day-work-toggle:hover{border-color:#2563eb}
 .activity-direct-text{display:block;min-height:58px;padding:9px;text-align:left;white-space:pre-wrap;line-height:1.45}
-</style>
+        /* ===== 5-54 차주 공정표 ===== */
+        .sch-panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+        .sch-panel-head h2{margin:0 0 4px}.sch-panel-head p{margin:0;color:#64748b;font-size:13px}
+        .sch-actions{display:flex;gap:8px;flex-shrink:0}
+        .pill-btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
+        .pill-btn:hover{background:#f8fafc;border-color:#cbd5e1}.pill-btn:disabled{opacity:.5;cursor:wait}
+        .pill-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}.pill-btn.primary:hover{background:#1d4ed8}
+        .pill-btn svg,.icon-btn svg,.se-add-act svg,.se-add-row svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+        .icon-btn{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#94a3b8;cursor:pointer;flex-shrink:0}
+        .icon-btn:hover{background:#f1f5f9;color:#475569}.icon-btn.danger:hover{background:#fef2f2;color:#dc2626}
+        .sch-box{margin-bottom:28px}
+        .sch-empty-state{display:grid;gap:4px;place-items:center;padding:36px;border:1.5px dashed #cbd5e1;border-radius:16px;background:#f8fafc;color:#64748b;font-size:13px}
+        .sch-empty-state b{color:#334155;font-size:15px}.sch-empty-state.err{border-color:#fecaca;background:#fef2f2}
+        /* 보기 모드 */
+        .gv-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:16px;background:#fff}
+        .gv-table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;font-size:13px}
+        .gv-table th{position:sticky;top:0;background:#f8fafc;color:#475569;font-size:12px;font-weight:800;padding:11px 8px;border-bottom:1px solid #e2e8f0;text-align:center;white-space:nowrap}
+        .gv-h-major{width:120px}.gv-h-detail{width:150px}.gv-h-act{min-width:200px;text-align:left!important}.gv-h-day{width:86px}
+        .gv-table td{border-bottom:1px solid #f1f5f9;padding:0 10px;height:42px}
+        .gv-table tr.gv-first td{border-top:1px solid #e2e8f0}.gv-table tbody tr:first-child td{border-top:0}
+        .gv-major{color:#64748b;font-weight:700;vertical-align:middle;border-right:1px solid #f1f5f9}
+        .gv-detail{font-weight:900;color:#0f172a;vertical-align:middle;border-right:1px solid #f1f5f9}
+        .gv-act{color:#1e293b}.gv-act.none{color:#cbd5e1;font-style:italic}
+        .gv-day{position:relative;padding:0!important;border-left:1px dashed #eef2f7}
+        .gv-bar{position:absolute;left:0;right:0;top:12px;bottom:12px;background:linear-gradient(90deg,#3b82f6,#2563eb)}
+        .gv-bar.s{left:8px;border-top-left-radius:999px;border-bottom-left-radius:999px}.gv-bar.e{right:8px;border-top-right-radius:999px;border-bottom-right-radius:999px}
+        .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+        .res-box{border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;background:#fff}
+        .res-title{font-size:12px;font-weight:800;color:#64748b;margin-bottom:8px}
+        .res-chips{display:flex;flex-wrap:wrap;gap:6px}
+        .res-chip{padding:5px 11px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-weight:800;font-size:12.5px}
+        .res-empty{color:#cbd5e1;font-size:13px}
+        /* 편집 모드 */
+        .se-mode{padding:16px;border-radius:18px;background:#f1f5f9;border:1px solid #e2e8f0}
+        .se-hint{font-size:13px;color:#475569;margin:0 2px 12px}
+        .se-list{display:grid;gap:12px}
+        .se-card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:14px 16px}
+        .se-card-head{display:flex;gap:10px;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+        .se-field{display:grid;gap:5px;min-width:160px}.se-field.grow{flex:1}
+        .se-field label{font-size:11.5px;font-weight:800;color:#64748b}.se-field em{color:#ef4444;font-style:normal}
+        .se-field input,.se-field textarea,.se-act-name{width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;transition:.15s;font-family:inherit}
+        .se-field input:focus,.se-field textarea:focus,.se-act-name:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+        .se-card-head .se-field input{font-weight:800}
+        .se-tag{align-self:center;margin-bottom:-14px;padding:3px 9px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:900}
+        .se-acts{padding-top:10px}
+        .se-act-head,.se-act{display:grid;grid-template-columns:minmax(200px,1fr) minmax(490px,560px) 34px;gap:10px;align-items:center}
+        .se-act-head{font-size:11.5px;font-weight:800;color:#64748b;margin-bottom:6px}
+        .se-days-head,.se-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+        .se-days-head span{text-align:center;white-space:pre-line;line-height:1.25}
+        .se-act{margin-bottom:6px}
+        .se-days{user-select:none;touch-action:none}
+        .se-day{height:34px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;cursor:pointer;transition:background .1s}
+        .se-day:hover{border-color:#93c5fd;background:#eff6ff}
+        .se-day.on{background:#2563eb;border-color:#2563eb;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+        .se-add-act{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:7px 10px;border:0;border-radius:9px;background:transparent;color:#2563eb;font-weight:800;font-size:13px;cursor:pointer}
+        .se-add-act:hover{background:#eff6ff}
+        .se-add-row{display:flex;justify-content:center;align-items:center;gap:6px;padding:15px;border:1.5px dashed #94a3b8;border-radius:14px;background:transparent;color:#475569;font-weight:800;cursor:pointer}
+        .se-add-row:hover{border-color:#2563eb;color:#2563eb;background:#fff}
+        .se-res{margin-top:14px;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+        .se-res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+        .se-res-head .pill-btn{height:32px;font-size:12px}
+        .se-res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.se-res-grid textarea{resize:vertical;min-height:60px}
+        @media(max-width:900px){.se-act-head{display:none}.se-act{grid-template-columns:1fr 34px}.se-days{grid-column:1/-1;grid-row:2}.res-grid,.se-res-grid{grid-template-columns:1fr}.se-card-head{flex-wrap:wrap}}
+    </style>
+
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>/*!
 
@@ -1254,7 +1318,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </section>
     <div id="app" class="hidden">
         <header class="top">
-            <div class="brand">위험성평가 회의관리<small>5-53 INTEGRATED</small></div>
+            <div class="brand">위험성평가 회의관리<small>5-54 INTEGRATED</small></div>
             <nav class="nav"><button data-page="list">회의 목록</button><button data-page="material">자료 등록</button><button data-page="meeting" class="active">회의 진행</button></nav><span id="userName"></span><button id="logout" class="btn">로그아웃</button>
         </header>
         <section id="listPage" class="page">
@@ -1292,9 +1356,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                             <div id="companyPreviews" class="previews"></div>
                         </div>
                         <div id="partnerMaterial" class="partner-panel partner-only">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>차주 공정표</h2><button class="btn primary" type="button" onclick="addSchedule()">+ 공종 추가</button></div>
-<div class="schedule-guide"><b>작성 안내</b><ul><li>PTW(XLSX)를 등록하면 작업공종·세부공종과 <b>인원·장비 현황</b>이 자동으로 채워집니다.</li><li>세부공종의 <b>[+ 작업활동]</b>으로 작업활동을 추가하고, 날짜 칸을 <b>클릭하거나 드래그</b>해 작업기간을 색칠하세요. 색칠된 칸을 다시 드래그하면 지워집니다.</li><li>빗금 칸은 PTW 기준 작업일입니다. 첫 작업활동을 추가하면 PTW 작업일이 기본으로 칠해집니다.</li></ul><div class="warn">※ PTW 재등록 시 PTW 공종은 다시 불러오되, 작성한 작업활동은 유지됩니다.</div></div>
-<div class="table-wrap" style="margin-bottom:24px"><table class="tbl schedule-main-table"><thead id="scheduleHeadPartner"></thead><tbody id="scheduleBodyPartner"></tbody></table></div>
+                            <div class="sch-panel-head"><div><h2>차주 공정표</h2><p>세부공종별 작업활동과 작업기간을 작성해주세요. 위험성평가 자료(PTW)를 등록하면 공종과 인원·장비가 자동으로 채워집니다.</p></div><div id="scheduleActions" class="sch-actions"></div></div>
+<div id="schedulePartnerBox" class="sch-box"></div>
 <h2>금주 위험성평가자료</h2>
                             <div id="excelDrop" class="excel-drop">위험성평가 XLSX 파일을 끌어 놓거나 클릭해 등록<br><small>파일 1개</small></div><input id="excelFile" type="file" accept=".xlsx,.xls" hidden>
                             <div id="excelState"></div>
@@ -2080,58 +2143,84 @@ ${target.meeting_date} · ${target.title}
         function mergeLegacyActivityFragments(values){const out=[];let buffer='',depth=0;for(const raw of values||[]){const piece=String(raw??'').trim();if(!piece)continue;if(!buffer){buffer=piece;depth=(piece.match(/\(/g)||[]).length-(piece.match(/\)/g)||[]).length;if(depth<=0){out.push(buffer);buffer='';depth=0}}else{buffer+=`, ${piece}`;depth+=(piece.match(/\(/g)||[]).length-(piece.match(/\)/g)||[]).length;if(depth<=0){out.push(buffer);buffer='';depth=0}}}if(buffer)out.push(buffer);return out}
         function normalizeActivityList(r){return mergeLegacyActivityFragments(Array.isArray(r.work_activities)?r.work_activities:[])}
         function normalizeResourceDays(r,key){const defaults=scheduleWeekDates((materialMeeting||meeting).meeting_date),arr=Array.isArray(r[key])?r[key]:[];return defaults.map((d,i)=>{const src=arr[i]||{},items=src.items&&typeof src.items==='object'?{...src.items}:{};if(!Object.keys(items).length&&src.value)items['기타']=String(src.value);return{date:d.date,label:d.label,value:src.value||'',items}})}
-        /* ===== 5-51 차주 공정표: 세부공종별 작업활동 + 날짜 색칠(간트) + PTW 인원·장비 취합 ===== */
-        let ganttDrag=null;
-        function parseActs(r){if(r._acts)return r._acts.map(a=>({n:a.n,d:[...a.d]}));const arr=Array.isArray(r.work_activities)?r.work_activities:[];return arr.map(x=>{if(x&&typeof x==='object')return{n:String(x.n||''),d:Array.isArray(x.d)?x.d.map(Number):[]};try{const o=JSON.parse(x);if(o&&typeof o==='object'&&'n' in o)return{n:String(o.n||''),d:Array.isArray(o.d)?o.d.map(Number):[]}}catch{}return{n:String(x||''),d:[]}}).filter(a=>a.n||a.d.length)}
-        function packActs(list){return list.filter(a=>a.n.trim()||a.d.length).map(a=>({n:a.n.trim(),d:[...new Set(a.d)].sort((x,y)=>x-y)}))}
-        function setActs(r,acts){r._acts=acts.map(a=>({n:a.n,d:[...new Set(a.d)]}))}
-        function ptwDays(r){return normalizeDays(r).map((d,i)=>d.selected?i:-1).filter(i=>i>=0)}
-        function ganttCells(r,ai,days,editable,ptwOnly=false){const set=new Set(days);return Array.from({length:7},(_,i)=>{const on=set.has(i),s=on&&!set.has(i-1),e=on&&!set.has(i+1);const bar=on?`<div class="gbar ${ptwOnly?'ptw':''} ${s?'s':''} ${e?'e':''}"></div>`:'';return editable&&!ptwOnly?`<td class="gcell" data-sid="${r.id}" data-ai="${ai}" data-di="${i}" onmousedown="ganttDown(event)" onmouseenter="ganttEnter(event)">${bar}</td>`:`<td class="gcell ro">${bar}</td>`}).join('')}
-        function scheduleTableHead(dates){return `<tr><th class="w-major">작업공종</th><th class="w-detail">세부공종</th><th class="w-activities">작업활동</th>${dates.map(d=>`<th class="w-gday">${d.label}</th>`).join('')}</tr>`}
-        function scheduleGroupRows(r,editable){const acts=parseActs(r),n=Math.max(acts.length,1),src=`<span class="schedule-source">${r.source_type==='ptw_import'?'PTW':'직접입력'}</span>`;
-            const major=editable?`<input class="sch-flat" value="${esc(r.major_trade||'')}" placeholder="작업공종" onchange="updateScheduleField('${r.id}','major_trade',this.value)">`:esc(r.major_trade||'-');
-            const detail=editable?`<input class="sch-flat bold" value="${esc(r.detail_trade||r.work_name||'')}" placeholder="세부공종" onchange="updateScheduleField('${r.id}','detail_trade',this.value)">${src}<div class="sch-group-actions"><button type="button" class="sch-mini add" onclick="addActivity('${r.id}')">+ 작업활동</button><button type="button" class="sch-mini del" onclick="deleteSchedule('${r.id}')">공종 삭제</button></div>`:`<b>${esc(r.detail_trade||r.work_name||'-')}</b>`;
-            const head=i=>i===0?`<td rowspan="${n}" class="sch-group">${major}</td><td rowspan="${n}" class="sch-group">${detail}</td>`:'';
-            if(!acts.length){const pd=ptwDays(r);return `<tr class="sch-row group-first">${head(0)}<td class="act-cell empty">${editable?`<button type="button" class="sch-mini add" onclick="addActivity('${r.id}')">+ 작업활동 추가</button>`:'<span class="muted">작업활동 미작성</span>'}${pd.length?'<small class="muted">PTW 작업일 표시</small>':''}</td>${ganttCells(r,-1,pd,editable,true)}</tr>`}
-            return acts.map((a,i)=>`<tr class="sch-row ${i===0?'group-first':''}">${head(i)}<td class="act-cell">${editable?`<div class="act-line"><input class="sch-flat" value="${esc(a.n)}" placeholder="작업활동 입력" onchange="renameActivity('${r.id}',${i},this.value)"><button type="button" class="act-x" title="작업활동 삭제" onclick="deleteActivity('${r.id}',${i})">×</button></div>`:esc(a.n||'-')}</td>${ganttCells(r,i,a.d,editable)}</tr>`).join('')}
-        function resourceRowsHtml(rows,editable){const w=simpleResourceValue(rows,'workforce_days'),e=simpleResourceValue(rows,'equipment_days');
-            const cell=(id,v,ph)=>editable?`<textarea id="${id}" class="resource-simple-input" rows="2" placeholder="${ph}" oninput="saveSimpleResourcesDebounced()">${esc(v)}</textarea>`:`<div class="resource-view">${esc(v||'-')}</div>`;
-            return `<tr class="resource-simple-row"><td colspan="2" class="resource-simple-title">인원 현황${editable?'<small>PTW 자동 취합 · 수정 가능</small>':''}</td><td colspan="8">${cell('simpleWorkforce',w,'예: 관리감독자 1명, 근로자 8명, 신호수 1명')}</td></tr><tr class="resource-simple-row"><td colspan="2" class="resource-simple-title">장비 현황${editable?'<small>PTW 자동 취합 · 수정 가능</small>':''}</td><td colspan="8">${cell('simpleEquipment',e,'예: 굴착기 2대, 크레인 1대')}</td></tr>`}
-        function renderPartnerSchedules(){const dates=scheduleWeekDates(materialMeeting.meeting_date);$('scheduleHeadPartner').innerHTML=scheduleTableHead(dates);if(scheduleError)return $('scheduleBodyPartner').innerHTML=`<tr><td colspan="10">공정표 오류: ${esc(scheduleError)}</td></tr>`;$('scheduleBodyPartner').innerHTML=(partnerSchedules.map(r=>scheduleGroupRows(r,true)).join('')||'<tr><td colspan="10" class="schedule-empty">등록된 공정표가 없습니다. PTW를 등록하거나 [+ 공종 추가]를 눌러주세요.</td></tr>')+(partnerSchedules.length?resourceRowsHtml(partnerSchedules,true):'')}
-        function renderMeetingSchedules(){if(!meetingSchedules.length)return $('scheduleAccordion').innerHTML='<div class="schedule-empty">협력사가 등록한 차주 공정표가 없습니다.</div>';const dates=scheduleWeekDates(meeting.meeting_date);$('scheduleAccordion').innerHTML=`<div class="table-wrap"><table class="tbl schedule-main-table gantt"><thead>${scheduleTableHead(dates)}</thead><tbody>${meetingSchedules.map(r=>scheduleGroupRows(r,false)).join('')}${resourceRowsHtml(meetingSchedules,false)}</tbody></table></div>`}
-        async function loadPartnerSchedules(){try{partnerSchedules=await fetchSchedules(materialMeeting.id,profile.company_id);scheduleError=''}catch(e){partnerSchedules=[];scheduleError=e.message}renderPartnerSchedules()}
-        async function patchSchedule(id,body){const res=await api(`/rest/v1/work_schedules?id=eq.${id}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({...body,updated_by:profile.id,updated_at:new Date().toISOString()})});if(!Array.isArray(res)||!res.length)throw Error('저장 권한이 없거나 이미 삭제된 행입니다. 새로고침 후 다시 시도해주세요.');return res[0]}
-        let scheduleSaveQueue=Promise.resolve();function queueScheduleSave(fn){scheduleSaveQueue=scheduleSaveQueue.then(fn,fn);return scheduleSaveQueue}
-        async function saveActs(r,acts,msg,rerender=true){setActs(r,acts);r.work_activities=packActs(acts);if(rerender)renderPartnerSchedules();setMaterialStatus('saving','저장중...');const payload=r.work_activities;try{await queueScheduleSave(()=>patchSchedule(r.id,{work_activities:payload}));setMaterialStatus('saved',msg||'공정표 저장 완료 !')}catch(e){setMaterialStatus('error','공정표 저장 실패');toast('공정표 저장 실패: '+e.message);delete r._acts;await loadPartnerSchedules()}}
-        async function updateScheduleField(id,key,value){const r=partnerSchedules.find(x=>x.id===id);if(!r)return;const v=value.trim();if(key==='detail_trade'&&!v){toast('세부공종을 입력해주세요.');return renderPartnerSchedules()}const body=key==='detail_trade'?{detail_trade:v,work_name:v}:{[key]:v};Object.assign(r,body);try{await queueScheduleSave(()=>patchSchedule(id,body));setMaterialStatus('saved','공정표 저장 완료 !')}catch(e){toast('저장 실패: '+e.message);await loadPartnerSchedules()}}
-        function addActivity(id){const r=partnerSchedules.find(x=>x.id===id);if(!r)return;const acts=parseActs(r);acts.push({n:'',d:acts.length?[]:ptwDays(r)});setActs(r,acts);renderPartnerSchedules();setTimeout(()=>{const target=[...document.querySelectorAll('#scheduleBodyPartner .act-cell input')].filter(x=>x.getAttribute('onchange').includes(`'${id}'`)).pop();target?.focus()},0)}
-        async function renameActivity(id,i,value){const r=partnerSchedules.find(x=>x.id===id);if(!r)return;const acts=parseActs(r);if(!acts[i])return;acts[i].n=value;await saveActs(r,acts,'작업활동 저장 완료 !',false)}
-        async function deleteActivity(id,i){const r=partnerSchedules.find(x=>x.id===id);if(!r)return;const acts=parseActs(r);if(acts[i]?.n.trim()&&!confirm(`“${acts[i].n}” 작업활동을 삭제할까요?`))return;acts.splice(i,1);await saveActs(r,acts,'작업활동 삭제 완료 !')}
-        function ganttPaint(td){if(!ganttDrag||td.dataset.sid!==ganttDrag.sid||td.dataset.ai!==ganttDrag.ai)return;const di=Number(td.dataset.di);ganttDrag.cells.add(di);td.classList.toggle('painting',ganttDrag.paint);td.classList.toggle('erasing',!ganttDrag.paint)}
-        function ganttDown(e){e.preventDefault();document.activeElement?.blur?.();const td=e.currentTarget,r=partnerSchedules.find(x=>x.id===td.dataset.sid);if(!r)return;const acts=parseActs(r),a=acts[Number(td.dataset.ai)];if(!a)return;ganttDrag={sid:td.dataset.sid,ai:td.dataset.ai,paint:!a.d.includes(Number(td.dataset.di)),cells:new Set()};ganttPaint(td)}
-        function ganttEnter(e){if(ganttDrag)ganttPaint(e.currentTarget)}
-        document.addEventListener('mouseup',async()=>{if(!ganttDrag)return;const g=ganttDrag;ganttDrag=null;const r=partnerSchedules.find(x=>x.id===g.sid);if(!r)return;const acts=parseActs(r),a=acts[Number(g.ai)];if(!a)return;const set=new Set(a.d);g.cells.forEach(i=>g.paint?set.add(i):set.delete(i));a.d=[...set];await saveActs(r,acts)});
-        async function addSchedule(){if(!materialMeeting)return;const base=partnerSchedules[0]||{},dates=scheduleWeekDates(materialMeeting.meeting_date);try{await api('/rest/v1/work_schedules',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({meeting_id:materialMeeting.id,company_id:profile.company_id,major_trade:'',detail_trade:'',work_name:'',work_activities:[],work_days:dates,workforce_days:base.workforce_days||[],equipment_days:base.equipment_days||[],source_type:'manual',sort_order:partnerSchedules.length+1,created_by:profile.id,updated_by:profile.id})});await loadPartnerSchedules();const inputs=document.querySelectorAll('#scheduleBodyPartner .sch-group input.bold');inputs[inputs.length-1]?.focus()}catch(e){toast('공종 추가 실패: '+e.message)}}
-        async function deleteSchedule(id){const r=partnerSchedules.find(x=>x.id===id);if(!confirm(`“${r?.detail_trade||'세부공종'}” 공종과 작업활동을 모두 삭제할까요?`))return;try{const res=await api(`/rest/v1/work_schedules?id=eq.${id}`,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!Array.isArray(res)||!res.length)throw Error('삭제 권한이 없거나 이미 삭제된 행입니다.');toast('공종을 삭제했습니다.')}catch(e){toast('삭제 실패: '+e.message)}await loadPartnerSchedules()}
-        async function saveSimpleResources(){if(!partnerSchedules.length)return;const w=$('simpleWorkforce')?.value.trim()||'',e=$('simpleEquipment')?.value.trim()||'',dates=scheduleWeekDates(materialMeeting.meeting_date),workforce_days=dates.map(d=>({...d,value:w,items:{}})),equipment_days=dates.map(d=>({...d,value:e,items:{}}));try{await queueScheduleSave(()=>Promise.all(partnerSchedules.map(r=>{r.workforce_days=workforce_days;r.equipment_days=equipment_days;return patchSchedule(r.id,{workforce_days,equipment_days})})));setMaterialStatus('saved','인원·장비 저장 완료 !')}catch(err){toast('인원·장비 저장 실패: '+err.message)}}
-        /* --- PTW 인원·장비 취합 (현대 PTW 양식: '작업인원' 행 / '장비명'·'대수' 헤더) --- */
+        /* ===== 5-54 차주 공정표: 보기 모드 / 편집 모드 분리, 일괄 저장 ===== */
+        const ICON={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',dl:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
+        let scheduleDraft=null,schDrag=null,scheduleSaving=false;
+        function parseActs(r){const arr=Array.isArray(r.work_activities)?r.work_activities:[];return arr.map(x=>{let o=x;if(typeof x==='string'){try{const j=JSON.parse(x);if(j&&typeof j==='object')o=j}catch{}}if(o&&typeof o==='object'){const name=String(o.name??o.n??'').trim(),days=(o.days??o.d??[]).map(Number).filter(n=>n>=0&&n<7);return{name,days:[...new Set(days)].sort((a,b)=>a-b)}}return{name:String(x||'').trim(),days:[]}}).filter(a=>a.name||a.days.length)}
+        function ptwDays(r){const days=Array.isArray(r.work_days)?r.work_days:[];return days.map((d,i)=>d&&d.selected?i:-1).filter(i=>i>=0&&i<7)}
+        function schDates(){return scheduleWeekDates((materialMeeting||meeting).meeting_date)}
+        function simpleResourceValue(rows,key){for(const r of rows){const days=Array.isArray(r[key])?r[key]:[];for(const d of days){if(d?.value)return String(d.value);if(d?.items&&Object.keys(d.items).length)return Object.entries(d.items).filter(([n])=>!n.startsWith('__deleted__:')).map(([n,v])=>v?`${n} ${v}`:n).join(', ')}}return''}
+        function resourceChips(text){const parts=String(text||'').split(/\s*,\s*/).filter(Boolean);return parts.length?parts.map(p=>`<span class="res-chip">${esc(p)}</span>`).join(''):'<span class="res-empty">미작성</span>'}
+
+        /* ---------- 보기 모드 (완성된 표) ---------- */
+        function scheduleViewHtml(rows,editable){const dates=schDates();
+            if(!rows.length)return `<div class="sch-empty-state"><b>등록된 공정표가 없습니다.</b><span>${editable?'위험성평가 자료(PTW)를 등록하거나 [공정표 편집]에서 직접 작성해주세요.':'협력사가 아직 공정표를 작성하지 않았습니다.'}</span></div>`;
+            const body=rows.map(r=>{const acts=parseActs(r),n=Math.max(acts.length,1),head=`<td rowspan="${n}" class="gv-major">${esc(r.major_trade||'-')}</td><td rowspan="${n}" class="gv-detail">${esc(r.detail_trade||r.work_name||'-')}</td>`;
+                if(!acts.length)return `<tr class="gv-first">${head}<td class="gv-act none">작업활동 미작성</td>${dates.map(()=>'<td class="gv-day"></td>').join('')}</tr>`;
+                return acts.map((a,i)=>{const set=new Set(a.days);return `<tr class="${i===0?'gv-first':''}">${i===0?head:''}<td class="gv-act">${esc(a.name||'-')}</td>${dates.map((_,d)=>{const on=set.has(d);return `<td class="gv-day">${on?`<i class="gv-bar ${set.has(d-1)?'':'s'} ${set.has(d+1)?'':'e'}"></i>`:''}</td>`}).join('')}</tr>`}).join('')}).join('');
+            return `<div class="gv-wrap"><table class="gv-table"><thead><tr><th class="gv-h-major">작업공종</th><th class="gv-h-detail">세부공종</th><th class="gv-h-act">작업활동</th>${dates.map(d=>`<th class="gv-h-day">${esc(d.label)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+            <div class="res-grid"><div class="res-box"><div class="res-title">인원 현황</div><div class="res-chips">${resourceChips(simpleResourceValue(rows,'workforce_days'))}</div></div><div class="res-box"><div class="res-title">장비 현황</div><div class="res-chips">${resourceChips(simpleResourceValue(rows,'equipment_days'))}</div></div></div>`}
+
+        /* ---------- 편집 모드 ---------- */
+        function startScheduleEdit(){scheduleDraft={mid:materialMeeting.id,rows:partnerSchedules.map(r=>({id:r.id,major:r.major_trade||'',detail:r.detail_trade||r.work_name||'',source:r.source_type||'manual',ptw:ptwDays(r),acts:parseActs(r)})),workforce:simpleResourceValue(partnerSchedules,'workforce_days'),equipment:simpleResourceValue(partnerSchedules,'equipment_days'),deleted:[]};renderPartnerSchedules()}
+        function cancelScheduleEdit(){if(scheduleDraft&&!confirm('편집한 내용을 저장하지 않고 닫을까요?'))return;scheduleDraft=null;renderPartnerSchedules()}
+        function scheduleEditHtml(){const dates=schDates(),D=scheduleDraft;
+            const cards=D.rows.map((r,ri)=>`<div class="se-card"><div class="se-card-head"><div class="se-field"><label>작업공종</label><input value="${esc(r.major)}" placeholder="예: 철거공사" oninput="scheduleDraft.rows[${ri}].major=this.value"></div><div class="se-field grow"><label>세부공종 <em>*</em></label><input value="${esc(r.detail)}" placeholder="예: 내부 철거" oninput="scheduleDraft.rows[${ri}].detail=this.value"></div>${r.source==='ptw_import'?'<span class="se-tag">PTW</span>':''}<button type="button" class="icon-btn danger" title="세부공종 삭제" onclick="removeDraftRow(${ri})">${ICON.trash}</button></div>
+                <div class="se-acts"><div class="se-act-head"><span>작업활동</span><div class="se-days-head">${dates.map(d=>`<span>${esc(d.label.replace(' ','\n'))}</span>`).join('')}</div><span></span></div>
+                ${r.acts.map((a,ai)=>`<div class="se-act"><input class="se-act-name" value="${esc(a.name)}" placeholder="작업활동 입력" oninput="scheduleDraft.rows[${ri}].acts[${ai}].name=this.value"><div class="se-days">${dates.map((_,d)=>`<button type="button" class="se-day ${a.days.includes(d)?'on':''}" data-ri="${ri}" data-ai="${ai}" data-d="${d}" onpointerdown="schDayDown(event)" onpointerenter="schDayEnter(event)"></button>`).join('')}</div><button type="button" class="icon-btn ghost" title="작업활동 삭제" onclick="removeDraftAct(${ri},${ai})">${ICON.x}</button></div>`).join('')}
+                <button type="button" class="se-add-act" onclick="addDraftAct(${ri})">${ICON.plus}작업활동 추가</button></div></div>`).join('');
+            return `<div class="se-hint">날짜 칸을 <b>클릭하거나 드래그</b>해서 작업기간을 표시하세요. 변경 내용은 <b>저장</b>을 눌러야 반영됩니다.</div>
+            <div class="se-list">${cards}<button type="button" class="se-add-row" onclick="addDraftRow()">${ICON.plus}세부공종 추가</button></div>
+            <div class="se-res"><div class="se-res-head"><b>인원 · 장비 현황</b><button type="button" class="pill-btn" onclick="loadResourcesFromPtw(this)">${ICON.dl}PTW에서 불러오기</button></div>
+            <div class="se-res-grid"><div class="se-field"><label>인원 현황</label><textarea rows="2" placeholder="예: 관리감독자 1명, 근로자 8명" oninput="scheduleDraft.workforce=this.value">${esc(D.workforce)}</textarea></div><div class="se-field"><label>장비 현황</label><textarea rows="2" placeholder="예: 굴착기 2대, 크레인 1대" oninput="scheduleDraft.equipment=this.value">${esc(D.equipment)}</textarea></div></div></div>`}
+        function addDraftRow(){scheduleDraft.rows.push({id:null,major:scheduleDraft.rows.at(-1)?.major||'',detail:'',source:'manual',ptw:[],acts:[{name:'',days:[]}]});renderPartnerSchedules();const ins=document.querySelectorAll('#schedulePartnerBox .se-card-head .grow input');ins[ins.length-1]?.focus()}
+        function removeDraftRow(ri){const r=scheduleDraft.rows[ri];if(!confirm(`“${r.detail||'세부공종'}”을(를) 삭제할까요?\n저장을 눌러야 최종 반영됩니다.`))return;if(r.id)scheduleDraft.deleted.push(r.id);scheduleDraft.rows.splice(ri,1);renderPartnerSchedules()}
+        function addDraftAct(ri){const r=scheduleDraft.rows[ri];r.acts.push({name:'',days:r.acts.length?[]:[...r.ptw]});renderPartnerSchedules();const card=document.querySelectorAll('#schedulePartnerBox .se-card')[ri],ins=card?.querySelectorAll('.se-act-name');ins?.[ins.length-1]?.focus()}
+        function removeDraftAct(ri,ai){scheduleDraft.rows[ri].acts.splice(ai,1);renderPartnerSchedules()}
+        function schApply(btn){if(!schDrag||btn.dataset.ri!==schDrag.ri||btn.dataset.ai!==schDrag.ai)return;const a=scheduleDraft.rows[+btn.dataset.ri].acts[+btn.dataset.ai],d=+btn.dataset.d,set=new Set(a.days);schDrag.on?set.add(d):set.delete(d);a.days=[...set].sort((x,y)=>x-y);btn.classList.toggle('on',schDrag.on)}
+        function schDayDown(e){e.preventDefault();const b=e.currentTarget;b.releasePointerCapture?.(e.pointerId);const a=scheduleDraft.rows[+b.dataset.ri].acts[+b.dataset.ai];schDrag={ri:b.dataset.ri,ai:b.dataset.ai,on:!a.days.includes(+b.dataset.d)};schApply(b)}
+        function schDayEnter(e){if(schDrag)schApply(e.currentTarget)}
+        document.addEventListener('pointerup',()=>{schDrag=null});
+
+        /* ---------- 저장 ---------- */
+        async function saveScheduleDraft(){if(scheduleSaving)return;const D=scheduleDraft,dates=schDates();
+            const rows=D.rows.map(r=>({...r,major:r.major.trim(),detail:r.detail.trim(),acts:r.acts.map(a=>({name:a.name.trim(),days:[...new Set(a.days)].sort((x,y)=>x-y)})).filter(a=>a.name||a.days.length)})).filter(r=>r.id||r.detail||r.major||r.acts.length);
+            const miss=rows.findIndex(r=>!r.detail);if(miss>=0)return toast(`${miss+1}번째 공종의 세부공종을 입력해주세요.`);
+            if(rows.some(r=>r.acts.some(a=>!a.name)))return toast('이름이 비어 있는 작업활동이 있습니다.');
+            const wf=dates.map(d=>({date:d.date,label:d.label,value:D.workforce.trim(),items:{}})),eq=dates.map(d=>({date:d.date,label:d.label,value:D.equipment.trim(),items:{}})),now=new Date().toISOString();
+            scheduleSaving=true;setMaterialStatus('saving','공정표 저장중...');const errors=[];
+            for(const id of D.deleted){try{const res=await api(`/rest/v1/work_schedules?id=eq.${id}`,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!res?.length)errors.push('삭제 반영 안 됨(권한 확인 필요)')}catch(e){errors.push('삭제: '+e.message)}}
+            for(let i=0;i<rows.length;i++){const r=rows[i],used=new Set(r.acts.flatMap(a=>a.days)),body={major_trade:r.major,detail_trade:r.detail,work_name:r.detail,work_activities:r.acts,work_days:dates.map((d,j)=>({date:d.date,label:d.label,selected:used.size?used.has(j):r.ptw.includes(j),detail:''})),workforce_days:wf,equipment_days:eq,sort_order:i+1,updated_by:profile.id,updated_at:now};
+                try{let res;if(r.id)res=await api(`/rest/v1/work_schedules?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});else res=await api('/rest/v1/work_schedules',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({...body,meeting_id:materialMeeting.id,company_id:profile.company_id,tbm_leader:'',source_type:'manual',created_by:profile.id})});if(!res?.length)throw Error('반영된 행이 없습니다(권한 확인 필요)');}catch(e){errors.push(`${r.detail}: ${e.message}`)}}
+            scheduleSaving=false;
+            if(errors.length){setMaterialStatus('error','공정표 저장 실패');console.error('[공정표 저장 오류]',errors);alert('일부 항목을 저장하지 못했습니다.\n\n'+errors.join('\n'));scheduleDraft=null;return loadPartnerSchedules()}
+            scheduleDraft=null;await loadPartnerSchedules();setMaterialStatus('saved','공정표 저장 완료 !');toast('차주 공정표를 저장했습니다.')}
+
+        /* ---------- 렌더/로드 ---------- */
+        function renderPartnerSchedules(){const box=$('schedulePartnerBox'),act=$('scheduleActions');if(!box)return;
+            if(scheduleError){box.innerHTML=`<div class="sch-empty-state err"><b>공정표를 불러오지 못했습니다.</b><span>${esc(scheduleError)}</span></div>`;act.innerHTML='';return}
+            if(scheduleDraft){box.innerHTML=`<div class="se-mode">${scheduleEditHtml()}</div>`;act.innerHTML=`<button type="button" class="pill-btn" onclick="cancelScheduleEdit()">취소</button><button type="button" class="pill-btn primary" onclick="saveScheduleDraft()">${ICON.check}저장</button>`}
+            else{box.innerHTML=scheduleViewHtml(partnerSchedules,true);act.innerHTML=`<button type="button" class="pill-btn primary" onclick="startScheduleEdit()">${ICON.edit}공정표 편집</button>`}}
+        async function loadPartnerSchedules(){if(!materialMeeting)return;if(scheduleDraft&&scheduleDraft.mid!==materialMeeting.id)scheduleDraft=null;try{partnerSchedules=await fetchSchedules(materialMeeting.id,profile.company_id);scheduleError=''}catch(e){partnerSchedules=[];scheduleError=e.message}if(!scheduleDraft)renderPartnerSchedules()}
+        function renderMeetingSchedules(){$('scheduleAccordion').innerHTML=scheduleViewHtml(meetingSchedules,false)}
+
+        /* ---------- PTW 인원·장비 취합 ---------- */
         function ptwNum(v){const m=String(v??'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)/);return m?Number(m[1]):0}
         function normalizeEquipName(n){let t=String(n||'').trim().replace(/굴삭기/g,'굴착기').replace(/\s+/g,' ');const m=t.match(/^기타\s*\((.+)\)$/);if(m)t=m[1].trim();return t}
         function extractPtwResources(rows){const T=v=>cleanExcelText(v);let workforce='',equipment='';
-            // 인원: A열 '작업인원' 행의 값 (예: 한국인 : 15명, 외국인 : 2명)
-            for(const row of rows){const r=row||[];if(T(r[0]).replace(/\s/g,'')!=='작업인원')continue;const raw=r.slice(1).map(T).find(Boolean)||'';const parts=[...raw.matchAll(/([가-힣A-Za-z]+)\s*:?\s*(\d+)\s*명/g)];if(parts.length){const total=parts.reduce((s,m)=>s+Number(m[2]),0);workforce=parts.map(m=>`${m[1]} ${m[2]}명`).join(', ')+(parts.length>1?` (총 ${total}명)`:'')}else workforce=raw;break}
-            // 장비: '장비명' 헤더 열 + '대수' 열, '작업인원' 행 전까지 (페이지 머리글 행은 건너뜀)
-            let ec=-1,qc=-1,hi=-1;for(let i=0;i<rows.length;i++){const hr=(rows[i]||[]).map(T);const e=hr.indexOf('장비명');if(e>=0){ec=e;qc=hr.findIndex((x,j)=>j>e&&/대수|수량/.test(x));hi=i;break}}
-            if(ec>=0){const map={};for(let i=hi+1;i<rows.length;i++){const r=rows[i]||[],first=T(r[0]).replace(/\s/g,'');if(first==='작업인원'||first==='작업위험성평가')break;if(first==='page')continue;const name=normalizeEquipName(T(r[ec]));if(!name||name==='-')continue;let q=qc>=0?ptwNum(T(r[qc])):0;if(!q){for(let k=ec+1;k<r.length;k++){const n=ptwNum(T(r[k]));if(n){q=n;break}}}map[name]=(map[name]||0)+(q||1)}equipment=Object.entries(map).map(([n,v])=>`${n} ${v}대`).join(', ')}
-            console.log('[PTW 인원]',workforce,'[PTW 장비]',equipment);return{workforce,equipment}}
-        async function importPtwSchedule(rows,attachmentId){const schedules=extractPtwSchedule(rows),res=extractPtwResources(rows),dates=scheduleWeekDates(materialMeeting.meeting_date),wf=dates.map(d=>({...d,value:res.workforce,items:{}})),eq=dates.map(d=>({...d,value:res.equipment,items:{}}));
-            const old=await fetchSchedules(materialMeeting.id,profile.company_id),keep={};old.filter(r=>r.source_type==='ptw_import').forEach(r=>keep[(r.major_trade||'')+'|'+(r.detail_trade||'')]=r.work_activities||[]);
+            for(const row of rows){const r=row||[];if(T(r[0]).replace(/\s/g,'')!=='작업인원')continue;const raw=r.slice(1).map(T).find(Boolean)||'';const parts=[...raw.matchAll(/([가-힣A-Za-z]+)\s*:?\s*(\d+)\s*명/g)];if(parts.length){const total=parts.reduce((s,m)=>s+Number(m[2]),0);workforce=parts.map(m=>`${m[1]} ${m[2]}명`).join(', ')+(parts.length>1?`, 총 ${total}명`:'')}else workforce=raw;break}
+            let ec=-1,qc=-1,hi=-1;for(let i=0;i<rows.length;i++){const hr=(rows[i]||[]).map(T),e=hr.indexOf('장비명');if(e>=0){ec=e;qc=hr.findIndex((x,j)=>j>e&&/대수|수량/.test(x));hi=i;break}}
+            if(ec>=0){const map={};for(let i=hi+1;i<rows.length;i++){const r=rows[i]||[],first=T(r[0]).replace(/\s/g,'');if(first==='작업인원'||first==='작업위험성평가')break;if(first==='page')continue;const name=normalizeEquipName(T(r[ec]));if(!name||name==='-'||name==='장비명')continue;let q=qc>=0?ptwNum(T(r[qc])):0;map[name]=(map[name]||0)+(q||1)}equipment=Object.entries(map).map(([n,v])=>`${n} ${v}대`).join(', ')}
+            return{workforce,equipment}}
+        async function loadResourcesFromPtw(btn){try{btn.disabled=true;const docs=await api(`/rest/v1/attachments?meeting_id=eq.${materialMeeting.id}&company_id=eq.${profile.company_id}&attachment_type=eq.risk_document&select=object_path&order=created_at.desc&limit=1`);if(!docs?.[0])throw Error('등록된 위험성평가(PTW) 파일이 없습니다.');const url=await signed(docs[0].object_path);if(!url)throw Error('PTW 파일을 찾을 수 없습니다. 다시 등록해주세요.');const buf=await (await fetch(url)).arrayBuffer(),wb=XLSX.read(buf,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),res=extractPtwResources(rows);if(!res.workforce&&!res.equipment)throw Error('PTW에서 인원·장비 정보를 찾지 못했습니다.');if(res.workforce)scheduleDraft.workforce=res.workforce;if(res.equipment)scheduleDraft.equipment=res.equipment;renderPartnerSchedules();toast('PTW에서 인원·장비 현황을 불러왔습니다.')}catch(e){toast(e.message)}finally{btn.disabled=false}}
+
+        /* ---------- PTW 등록 시 공정표 반영 ---------- */
+        async function importPtwSchedule(rows,attachmentId){const schedules=extractPtwSchedule(rows),res=extractPtwResources(rows),dates=schDates(),wf=dates.map(d=>({date:d.date,label:d.label,value:res.workforce,items:{}})),eq=dates.map(d=>({date:d.date,label:d.label,value:res.equipment,items:{}}));
+            const old=await fetchSchedules(materialMeeting.id,profile.company_id),keep={};old.filter(r=>r.source_type==='ptw_import').forEach(r=>keep[(r.major_trade||'')+'|'+(r.detail_trade||'')]=parseActs(r));
             if(schedules.length){await api(`/rest/v1/work_schedules?meeting_id=eq.${materialMeeting.id}&company_id=eq.${profile.company_id}&source_type=eq.ptw_import`,{method:'DELETE',headers:{Prefer:'return=minimal'}});
                 await api('/rest/v1/work_schedules',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(schedules.map((x,i)=>({...x,work_days:x.work_days.map((d,j)=>({...d,date:dates[j].date,label:dates[j].label})),work_activities:keep[(x.major_trade||'')+'|'+(x.detail_trade||'')]||[],workforce_days:wf,equipment_days:eq,meeting_id:materialMeeting.id,company_id:profile.company_id,sort_order:i+1,source_attachment_id:attachmentId,created_by:profile.id,updated_by:profile.id})))})}
-            if(res.workforce||res.equipment){for(const r of old.filter(r=>r.source_type!=='ptw_import'))await patchSchedule(r.id,{workforce_days:wf,equipment_days:eq})}
-            return schedules.length}
-        function simpleResourceValue(rows,key){for(const r of rows){const days=Array.isArray(r[key])?r[key]:[];for(const d of days){if(d?.value)return String(d.value);if(d?.items&&Object.keys(d.items).length){return Object.entries(d.items).filter(([n])=>!n.startsWith('__deleted__:')).map(([n,v])=>v?`${n} ${v}`:n).join(', ')}}}return''}
-        function saveSimpleResourcesDebounced(){clearTimeout(simpleResourceTimer);simpleResourceTimer=setTimeout(saveSimpleResources,550)}
+            for(const r of old.filter(r=>r.source_type!=='ptw_import'))await api(`/rest/v1/work_schedules?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({workforce_days:wf,equipment_days:eq})});
+            scheduleDraft=null;return schedules.length}
         async function loadMeetingSchedules(){try{meetingSchedules=await fetchSchedules(meeting.id,part.company_id)}catch(e){meetingSchedules=[]}renderMeetingSchedules()}
         function extractPtwSchedule(rows){let header=-1;for(let i=0;i<rows.length;i++){if(cleanExcelText(rows[i][0])==='작업공종'&&cleanExcelText(rows[i][6])==='세부공종'){header=i;break}}if(header<0)return[];const dayCols=[15,18,20,24,27,32,35],labels=dayCols.map(c=>cleanExcelText(rows[header][c])),activityMap={},equipmentMap={};for(let i=0;i<rows.length;i++){let sub=cleanExcelText(rows[i][0]),act=cleanExcelText(rows[i][11]);if(['세부공종',''].includes(sub)||!act||act==='작업활동')continue;(activityMap[sub]??=[]).push(act);let eq=cleanExcelText(rows[i][16]),qty=cleanExcelText(rows[i][34]);/* 장비현황은 협력업체가 직접 작성 */}const result=[];for(let i=header+1;i<Math.min(header+30,rows.length);i++){let major=cleanExcelText(rows[i][0]),detail=cleanExcelText(rows[i][6]);if(!major||!detail||detail==='세부공종')break;let days=dayCols.map((c,j)=>({date:'',label:labels[j]||`요일${j+1}`,selected:Boolean(cleanExcelText(rows[i][c])),detail:''}));result.push({major_trade:major,detail_trade:detail,work_name:detail,tbm_leader:'',workers:'',equipment:'',work_days:days,workforce_days:days.map(d=>({date:d.date,label:d.label,value:''})),equipment_days:days.map(d=>({date:d.date,label:d.label,value:'',items:{}})),work_activities:[],source_type:'ptw_import'})}return result}
         function setPtwOpen(open) {
@@ -2382,7 +2471,7 @@ ${target.meeting_date} · ${target.title}
             toast(`위험성평가 ${items.length}건을 등록했습니다.`)
         }
         async function cancelRiskDocument(id, path) {
-            if (!confirm('등록한 파일과 해당 파일에서 반영된 위험성평가 항목을 모두 삭제할까요?')) return;
+            if (!confirm('등록한 파일과 위험성평가 항목, 차주 공정표를 모두 삭제할까요?\n삭제 후에는 복구할 수 없습니다.')) return;
             setMaterialStatus('saving', '등록 취소중...');
             try {
                 const cid = profile.company_id;
@@ -2393,6 +2482,12 @@ ${target.meeting_date} · ${target.title}
                     method: 'DELETE',
                     headers: { Prefer: 'return=minimal' }
                 });
+                // 위험성평가 자료 삭제 시 차주 공정표도 함께 삭제
+                await api(`/rest/v1/work_schedules?meeting_id=eq.${materialMeeting.id}&company_id=eq.${cid}`, {
+                    method: 'DELETE',
+                    headers: { Prefer: 'return=minimal' }
+                });
+                scheduleDraft = null;
 
                 for (const doc of docs) {
                     if (!doc.object_path) continue;
