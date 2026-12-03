@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>위험성평가 회의관리 5-56 통합</title>
+    <title>위험성평가 회의관리 5-57 통합</title>
     <style>
         :root {
             --navy: #07192c;
@@ -1306,7 +1306,7 @@
         .se-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9;font-size:12px;color:#64748b}
         .se-card-foot>div{display:flex;gap:8px}
         .res-title{display:flex;justify-content:space-between;align-items:center}
-        /* ===== 5-56 STEP 03 수정 전/후 ===== */
+        /* ===== 5-57 STEP 03 수정 전/후 ===== */
         .risk-tabs{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8fafc}
         .risk-tab{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;color:#475569}
         .risk-tab small{font-weight:700;color:#94a3b8;margin-left:4px}
@@ -1318,10 +1318,9 @@
         .chg-badge.modified,.chg-badge.legacy{background:#fef3c7;color:#92400e}.chg-badge.deleted{background:#fee2e2;color:#b91c1c}.chg-badge.added{background:#dcfce7;color:#166534}
         .chg-badge:not(.static):hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(15,23,42,.08)}
         .chg-cell{text-align:center!important;width:76px}
-        tr.row-modified td.rh,tr.row-modified td.rm,tr.row-legacy td.rh,tr.row-legacy td.rm{background:#fffbeb}
+        tr.row-modified td.rh,tr.row-modified td.rm,tr.row-legacy td.rh,tr.row-legacy td.rm,#riskBody tr.row-modified td:not(.merged-cell),#riskBody tr.row-legacy td:not(.merged-cell){background:#fffbeb}
         tr.row-added td:not(.merged-cell){background:#f0fdf4}
-        #riskBodyBefore tr.row-deleted td:not(.merged-cell):not(.chg-cell){color:#94a3b8;text-decoration:line-through}
-        #riskBodyBefore tr.row-modified td:not(.merged-cell):not(.chg-cell){background:#fffbeb}
+        #riskBodyBefore tr.row-deleted td.rh,#riskBodyBefore tr.row-deleted td.rg,#riskBodyBefore tr.row-deleted td.rm{color:#94a3b8;text-decoration:line-through}
         tr.flash td{animation:rowflash 1.6s ease}
         @keyframes rowflash{0%,40%{background:#bfdbfe}100%{}}
         .muted-txt{color:#94a3b8;font-size:12px}
@@ -1330,12 +1329,12 @@
         .chg-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}.chg-head h3{margin:0;font-size:19px}
         .chg-table{width:100%;border-collapse:collapse;font-size:14px}
         .chg-table th,.chg-table td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;white-space:pre-wrap}
-        .chg-table thead th{background:#f8fafc;text-align:center}.chg-table tbody th,.chg-table tr>th:first-child{width:92px;background:#f8fafc;color:#475569}
+        .chg-table thead th{background:#f8fafc;text-align:center}.chg-table tr>th:first-child{width:92px;background:#f8fafc;color:#475569}
         .chg-table tr.diff td:last-child{background:#fffbeb;font-weight:800}
         .chg-note{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f8fafc;white-space:pre-wrap;font-size:13px;line-height:1.6}.chg-note b{display:block;margin-bottom:4px;color:#334155}
         .chg-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}.chg-actions>div{display:flex;gap:8px}
-        .partner-view-only .chg-actions .pill-btn:not(.primary){}
     </style>
+
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>/*!
@@ -1362,7 +1361,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </section>
     <div id="app" class="hidden">
         <header class="top">
-            <div class="brand">위험성평가 회의관리<small>5-56 INTEGRATED</small></div>
+            <div class="brand">위험성평가 회의관리<small>5-57 INTEGRATED</small></div>
             <nav class="nav"><button data-page="list">회의 목록</button><button data-page="material">자료 등록</button><button data-page="meeting" class="active">회의 진행</button></nav><span id="userName"></span><button id="logout" class="btn">로그아웃</button>
         </header>
         <section id="listPage" class="page">
@@ -1480,11 +1479,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                             </div>
                             <div id="ptwPanelBody">
                             <div id="riskAddBox" class="risk-add-box hidden"></div>
-                            <div class="risk-tabs"><button id="riskTabBefore" type="button" class="risk-tab" onclick="setRiskTab('before')">수정 전</button><button id="riskTabAfter" type="button" class="risk-tab active" onclick="setRiskTab('after')">수정 후</button><div id="riskChangeSummary" class="risk-chg-summary"></div></div>
-                            <div id="riskPaneBefore" class="table-wrap hidden"><div class="risk-pane-note">업체가 제출한 원본입니다. 회의 중 변경해도 이 표는 바뀌지 않고, 변경된 항목에 표시만 붙습니다. 표시를 누르면 변경 내용을 확인할 수 있습니다.</div>
-                                <table class="tbl risk-merged"><thead><tr><th>세부공종</th><th>작업활동</th><th>위험요인</th><th>등급</th><th>개선대책</th><th>변경</th></tr></thead><tbody id="riskBodyBefore"></tbody></table></div>
-                            <div id="riskPaneAfter" class="table-wrap"><div class="risk-pane-note">회의 결과가 반영된 최종 위험성평가입니다. 삭제한 항목은 빠지고, 수정·추가한 항목이 반영됩니다. STEP 04 점검 지정도 이 표를 기준으로 합니다.</div>
-                                <table class="tbl risk-merged"><thead><tr><th>세부공종</th><th>작업활동</th><th>위험요인</th><th>등급</th><th>개선대책</th><th>변경</th><th>관리</th></tr></thead><tbody id="riskBody"></tbody></table></div>
+                            <div class="risk-tabs"><button id="riskTabBefore" type="button" class="risk-tab active" onclick="setRiskTab('before')">수정 전</button><button id="riskTabAfter" type="button" class="risk-tab" onclick="setRiskTab('after')">수정 후</button><div id="riskChangeSummary" class="risk-chg-summary"></div></div>
+                            <div id="riskPaneBefore" class="table-wrap"><div class="risk-pane-note">업체가 제출한 원본입니다. 이 표에서 수정·삭제·추가하면 원본은 그대로 두고 변경 표시만 붙습니다. 표시를 누르면 변경 내용을 확인할 수 있습니다.</div>
+                                <table class="tbl risk-merged"><thead><tr><th>세부공종</th><th>작업활동</th><th>위험요인</th><th>등급</th><th>개선대책</th><th>변경</th><th>관리</th></tr></thead><tbody id="riskBodyBefore"></tbody></table></div>
+                            <div id="riskPaneAfter" class="table-wrap hidden"><div class="risk-pane-note">회의 결과가 반영된 최종 위험성평가입니다. 삭제한 항목은 빠지고 수정·추가한 항목이 반영되며, 나머지 항목은 그대로 넘어옵니다. STEP 04 점검 지정도 이 표를 기준으로 합니다.</div>
+                                <table class="tbl risk-merged"><thead><tr><th>세부공종</th><th>작업활동</th><th>위험요인</th><th>등급</th><th>개선대책</th><th>변경</th></tr></thead><tbody id="riskBody"></tbody></table></div>
                             </div>
                         </div>
                         <div class="panel member-comment-panel">
@@ -2182,7 +2181,6 @@ ${target.meeting_date} · ${target.title}
         /* ===== 5-56 차주 공정표: 행 단위 편집 · 협력사/회의 공용 ===== */
         const ICON={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',dl:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
         let scheduleDraft=null,schDrag=null,scheduleSaving=false;
-        // ctx: 'partner'(협력사 자료등록) | 'meeting'(회의 진행)
         function schCtx(ctx){return ctx==='meeting'?{meetingId:meeting?.id,companyId:part?.company_id,date:meeting?.meeting_date,rows:meetingSchedules,box:'scheduleAccordion',actions:'meetingScheduleActions'}:{meetingId:materialMeeting?.id,companyId:profile?.company_id,date:materialMeeting?.meeting_date,rows:partnerSchedules,box:'schedulePartnerBox',actions:'scheduleActions'}}
         function schKey(ctx){const c=schCtx(ctx);return `${ctx}|${c.meetingId}|${c.companyId}`}
         function draftFor(ctx){return scheduleDraft&&scheduleDraft.key===schKey(ctx)?scheduleDraft:null}
@@ -2191,8 +2189,6 @@ ${target.meeting_date} · ${target.title}
         function ptwDays(r){const days=Array.isArray(r.work_days)?r.work_days:[];return days.map((d,i)=>d&&d.selected?i:-1).filter(i=>i>=0&&i<7)}
         function simpleResourceValue(rows,key){for(const r of rows){const days=Array.isArray(r[key])?r[key]:[];for(const d of days){if(d?.value)return String(d.value);if(d?.items&&Object.keys(d.items).length)return Object.entries(d.items).filter(([n])=>!n.startsWith('__deleted__:')).map(([n,v])=>v?`${n} ${v}`:n).join(', ')}}return''}
         function resourceChips(text){const parts=String(text||'').split(/\s*,\s*/).filter(Boolean);return parts.length?parts.map(p=>`<span class="res-chip">${esc(p)}</span>`).join(''):'<span class="res-empty">미작성</span>'}
-
-        /* ---------- 행 편집 카드 ---------- */
         function rowEditCard(ctx){const r=scheduleDraft.row,dates=scheduleWeekDates(schCtx(ctx).date);
             return `<div class="se-card inline"><div class="se-card-head"><div class="se-field"><label>작업공종</label><input value="${esc(r.major)}" placeholder="예: 철거공사" oninput="scheduleDraft.row.major=this.value"></div><div class="se-field grow"><label>세부공종 <em>*</em></label><input class="se-detail-input" value="${esc(r.detail)}" placeholder="예: 내부 철거" oninput="scheduleDraft.row.detail=this.value"></div>${r.source==='ptw_import'?'<span class="se-tag">PTW</span>':''}${r.id?`<button type="button" class="icon-btn danger" title="세부공종 삭제" onclick="deleteScheduleRow('${ctx}')">${ICON.trash}</button>`:''}</div>
             <div class="se-acts"><div class="se-act-head"><span>작업활동</span><div class="se-days-head">${dates.map(d=>`<span>${esc(d.label.replace(' ','\n'))}</span>`).join('')}</div><span></span></div>
@@ -2202,8 +2198,6 @@ ${target.meeting_date} · ${target.title}
         function resEditBox(ctx){const D=scheduleDraft;return `<div class="se-res"><div class="se-res-head"><b>인원 · 장비 현황</b><button type="button" class="pill-btn" onclick="loadResourcesFromPtw('${ctx}',this)">${ICON.dl}PTW에서 불러오기</button></div>
             <div class="se-res-grid"><div class="se-field"><label>인원 현황</label><textarea rows="2" placeholder="예: 관리감독자 1명, 근로자 8명" oninput="scheduleDraft.workforce=this.value">${esc(D.workforce)}</textarea></div><div class="se-field"><label>장비 현황</label><textarea rows="2" placeholder="예: 굴착기 2대, 크레인 1대" oninput="scheduleDraft.equipment=this.value">${esc(D.equipment)}</textarea></div></div>
             <div class="se-card-foot"><span></span><div><button type="button" class="pill-btn" onclick="cancelScheduleEdit('${ctx}')">취소</button><button type="button" class="pill-btn primary" onclick="saveResources('${ctx}')">${ICON.check}저장</button></div></div></div>`}
-
-        /* ---------- 보기 + 행 편집 ---------- */
         function scheduleViewHtml(ctx){const c=schCtx(ctx),rows=c.rows,dates=scheduleWeekDates(c.date),D=draftFor(ctx),edit=canEditSchedule(ctx),ncol=3+dates.length;
             const editingId=D?.type==='row'?D.row.id:undefined,editTr=`<tr class="gv-edit"><td colspan="${ncol}">${D?.type==='row'?rowEditCard(ctx):''}</td></tr>`;
             const body=rows.map(r=>{if(editingId&&r.id===editingId)return editTr;const acts=parseActs(r),n=Math.max(acts.length,1),btn=edit&&!D?`<button type="button" class="row-edit-btn" title="이 공종 편집" onclick="startRowEdit('${ctx}','${r.id}')">${ICON.edit}</button>`:'',head=`<td rowspan="${n}" class="gv-major">${esc(r.major_trade||'-')}</td><td rowspan="${n}" class="gv-detail"><div class="gv-detail-in"><span>${esc(r.detail_trade||r.work_name||'-')}</span>${btn}</div></td>`;
@@ -2215,8 +2209,6 @@ ${target.meeting_date} · ${target.title}
             const resBtn=edit&&!D&&rows.length?`<button type="button" class="row-edit-btn" title="인원·장비 편집" onclick="startResEdit('${ctx}')">${ICON.edit}</button>`:'';
             const res=D?.type==='res'?resEditBox(ctx):`<div class="res-grid"><div class="res-box"><div class="res-title"><span>인원 현황</span>${resBtn}</div><div class="res-chips">${resourceChips(simpleResourceValue(rows,'workforce_days'))}</div></div><div class="res-box"><div class="res-title"><span>장비 현황</span>${resBtn}</div><div class="res-chips">${resourceChips(simpleResourceValue(rows,'equipment_days'))}</div></div></div>`;
             return table+res}
-
-        /* ---------- 편집 시작/취소 ---------- */
         function confirmLeaveDraft(){return !scheduleDraft||confirm('편집 중인 내용이 있습니다. 저장하지 않고 닫을까요?')}
         function startRowEdit(ctx,id){if(!confirmLeaveDraft())return;const c=schCtx(ctx);if(!c.meetingId||!c.companyId)return toast('회의 또는 업체 정보를 찾을 수 없습니다.');const r=id?c.rows.find(x=>x.id===id):null;let row;if(r){const ptw=ptwDays(r),acts=parseActs(r);row={id:r.id,major:r.major_trade||'',detail:r.detail_trade||r.work_name||'',source:r.source_type||'manual',ptw,acts:acts.length?acts:[{name:'',days:[...ptw]}]}}else row={id:null,major:c.rows.at(-1)?.major_trade||'',detail:'',source:'manual',ptw:[],acts:[{name:'',days:[]}]};scheduleDraft={ctx,key:schKey(ctx),type:'row',row};renderSchedule(ctx);setTimeout(()=>{const box=$(c.box);(r?box?.querySelector('.se-act-name'):box?.querySelector('.se-detail-input'))?.focus();box?.querySelector('.gv-edit')?.scrollIntoView({block:'nearest',behavior:'smooth'})},0)}
         function startResEdit(ctx){if(!confirmLeaveDraft())return;const c=schCtx(ctx);scheduleDraft={ctx,key:schKey(ctx),type:'res',workforce:simpleResourceValue(c.rows,'workforce_days'),equipment:simpleResourceValue(c.rows,'equipment_days')};renderSchedule(ctx)}
@@ -2227,8 +2219,6 @@ ${target.meeting_date} · ${target.title}
         function schDayDown(e){e.preventDefault();const b=e.currentTarget;b.releasePointerCapture?.(e.pointerId);const a=scheduleDraft.row.acts[+b.dataset.ai];schDrag={ai:b.dataset.ai,on:!a.days.includes(+b.dataset.d)};schApply(b)}
         function schDayEnter(e){if(schDrag)schApply(e.currentTarget)}
         document.addEventListener('pointerup',()=>{schDrag=null});
-
-        /* ---------- 저장/삭제 ---------- */
         async function reloadSchedule(ctx){if(ctx==='meeting')await loadMeetingSchedules();else await loadPartnerSchedules()}
         async function saveScheduleRow(ctx){if(scheduleSaving)return;const D=draftFor(ctx);if(!D||D.type!=='row')return;const c=schCtx(ctx),dates=scheduleWeekDates(c.date),r=D.row;
             const major=r.major.trim(),detail=r.detail.trim(),acts=r.acts.map(a=>({name:a.name.trim(),days:[...new Set(a.days)].sort((x,y)=>x-y)})).filter(a=>a.name||a.days.length);
@@ -2244,8 +2234,6 @@ ${target.meeting_date} · ${target.title}
         async function saveResources(ctx){const D=draftFor(ctx);if(!D||D.type!=='res')return;const c=schCtx(ctx),dates=scheduleWeekDates(c.date);if(!c.rows.length)return toast('세부공종을 먼저 추가해주세요.');
             const wf=dates.map(d=>({date:d.date,label:d.label,value:D.workforce.trim(),items:{}})),eq=dates.map(d=>({date:d.date,label:d.label,value:D.equipment.trim(),items:{}}));
             try{const res=await api(`/rest/v1/work_schedules?meeting_id=eq.${c.meetingId}&company_id=eq.${c.companyId}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({workforce_days:wf,equipment_days:eq,updated_by:profile.id,updated_at:new Date().toISOString()})});if(!res?.length)throw Error('반영된 행이 없습니다(권한 확인 필요)');scheduleDraft=null;await reloadSchedule(ctx);toast('인원·장비 현황을 저장했습니다.')}catch(e){alert('인원·장비 저장 실패\n\n'+e.message)}}
-
-        /* ---------- 렌더/로드 ---------- */
         function renderSchedule(ctx){const c=schCtx(ctx),box=$(c.box),act=$(c.actions);if(act)act.innerHTML='';if(!box)return;
             if(ctx==='partner'&&scheduleError){box.innerHTML=`<div class="sch-empty-state err"><b>공정표를 불러오지 못했습니다.</b><span>${esc(scheduleError)}</span></div>`;return}
             box.innerHTML=scheduleViewHtml(ctx)}
@@ -2580,68 +2568,82 @@ ${target.meeting_date} · ${target.title}
             return meetings.filter(m => m.meeting_type === 'weekly' && m.meeting_date > current.meeting_date)
                 .sort((a,b) => a.meeting_date.localeCompare(b.meeting_date))[0] || null
         }
-        /* ===== 5-56 STEP 03 위험성평가: 수정 전(원본 보존) / 수정 후 ===== */
-        let riskAll=[],riskBefore=[],riskAfter=[],riskOverlay={},riskTab='after';
+        /* ===== 5-57 STEP 03 위험성평가: 수정 전(편집·원본 보존) / 수정 후(결과) ===== */
+        let riskAll=[],riskBefore=[],riskAdded=[],riskWork=[],riskAfter=[],riskOverlay={},riskTab='before';
         const isRiskOverlay=r=>!!r.origin_risk_item_id;
         const riskTs=r=>r.updated_at||r.created_at||'';
+        function insertByGroup(list,item){let idx=-1;list.forEach((x,i)=>{if(x.sub_category===item.sub_category&&x.work_activity===item.work_activity)idx=i});idx>=0?list.splice(idx+1,0,item):list.push(item)}
         function buildRiskViews(){
             riskOverlay={};
             riskAll.filter(isRiskOverlay).forEach(o=>{const p=riskOverlay[o.origin_risk_item_id];if(!p||riskTs(o)>riskTs(p))riskOverlay[o.origin_risk_item_id]=o});
             riskBefore=riskAll.filter(r=>!isRiskOverlay(r)&&r.change_type!=='added');
+            riskAdded=riskAll.filter(r=>!isRiskOverlay(r)&&r.change_type==='added'&&!r.is_deleted);
+            // 수정 전(작업용) 표: 원본 + 회의 중 추가 항목
+            riskWork=riskBefore.map(r=>({...r,_state:beforeState(r),_ov:riskOverlay[r.id]||null}));
+            riskAdded.forEach(a=>insertByGroup(riskWork,{...a,_state:'added'}));
+            // 수정 후(결과) 표
             const after=[];
             riskBefore.forEach(r=>{const o=riskOverlay[r.id];if(o){if(o.change_type!=='deleted'&&!o.is_deleted)after.push({...o,_state:'modified',_origin:r})}else if(!r.is_deleted)after.push({...r,_state:r.change_type==='modified'?'legacy':'same'})});
-            riskAll.filter(r=>!isRiskOverlay(r)&&r.change_type==='added'&&!r.is_deleted).forEach(a=>{let idx=-1;after.forEach((x,i)=>{if(x.sub_category===a.sub_category&&x.work_activity===a.work_activity)idx=i});const item={...a,_state:'added'};idx>=0?after.splice(idx+1,0,item):after.push(item)});
+            riskAdded.forEach(a=>insertByGroup(after,{...a,_state:'added'}));
             riskAfter=after;risks=after}
-        function beforeState(r){const o=riskOverlay[r.id];if(o)return o.change_type==='deleted'||o.is_deleted?'deleted':'modified';if(r.is_deleted)return'deleted';if(r.change_type==='modified')return'modified';return''}
+        function beforeState(r){const o=riskOverlay[r.id];if(o)return o.change_type==='deleted'||o.is_deleted?'deleted':'modified';if(r.is_deleted)return'deleted';if(r.change_type==='modified')return'legacy';return''}
         const CHG_LABEL={modified:'수정됨',deleted:'삭제됨',added:'추가',legacy:'수정됨'};
-        function chgBadge(state,id){return state&&state!=='same'?`<button type="button" class="chg-badge ${state}" onclick="showRiskChange('${id}')">${CHG_LABEL[state]}</button>`:''}
+        function chgBadge(state,id){return state&&state!=='same'?`<button type="button" class="chg-badge ${state}" title="변경 내용 보기" onclick="showRiskChange('${id}')">${CHG_LABEL[state]}</button>`:''}
         function groupedRiskTable(list,rowFn){const groups=[];for(const r of list){const key=(r.sub_category||'-')+'|'+(r.work_activity||'-');let g=groups[groups.length-1];if(!g||g.key!==key){g={key,sub:r.sub_category||'-',act:r.work_activity||'-',items:[]};groups.push(g)}g.items.push(r)}
             return groups.map(g=>g.items.map((r,i)=>rowFn(r,i,g)).join('')).join('')}
+        function riskActionBtns(r){if(profile?.role!=='admin')return'';if(r._state==='deleted')return r._ov?`<button class="btn" onclick="revertRisk('${r._ov.id}')">복원</button>`:'';return `<button class="btn" onclick="startRiskEdit('${r.id}')">수정</button><button class="btn" onclick="removeRisk('${r.id}')">삭제</button>`}
         function renderRisk(){
-            const cnt={modified:0,deleted:0,added:0};riskBefore.forEach(r=>{const s=beforeState(r);if(s)cnt[s]++});cnt.added=riskAfter.filter(r=>r._state==='added').length;
-            $('riskTabBefore').innerHTML=`수정 전 <small>업체 제출 원본 ${riskBefore.length}건</small>`;
-            $('riskTabAfter').innerHTML=`수정 후 <small>회의 반영 ${riskAfter.length}건</small>`;
+            const cnt={modified:0,deleted:0,added:riskAdded.length};riskBefore.forEach(r=>{const s=beforeState(r);if(s==='legacy')cnt.modified++;else if(s)cnt[s]++});
+            $('riskTabBefore').innerHTML=`수정 전 <small>원본 ${riskBefore.length}건 · 회의 중 편집</small>`;
+            $('riskTabAfter').innerHTML=`수정 후 <small>최종 ${riskAfter.length}건</small>`;
             $('riskChangeSummary').innerHTML=(cnt.modified||cnt.deleted||cnt.added)?`<span class="chg-badge modified static">수정 ${cnt.modified}</span><span class="chg-badge deleted static">삭제 ${cnt.deleted}</span><span class="chg-badge added static">추가 ${cnt.added}</span>`:'<span class="muted-txt">회의 중 변경사항 없음</span>';
-            $('riskBodyBefore').innerHTML=groupedRiskTable(riskBefore,(r,i,g)=>{const s=beforeState(r);return `<tr id="rb-${r.id}" class="${i===0?'group-start':''} ${i===g.items.length-1?'group-end':''} ${s?'row-'+s:''}">${i===0?`<td rowspan="${g.items.length}" class="merged-cell">${esc(g.sub)}</td><td rowspan="${g.items.length}" class="merged-cell">${esc(g.act)}</td>`:''}<td>${esc(r.hazard)}</td><td><span class="grade">${gradeLabel(r)}</span></td><td>${esc(r.improvement_measure)}</td><td class="chg-cell">${chgBadge(s,r.id)}</td></tr>`})||'<tr><td colspan="6" class="schedule-empty">등록된 위험성평가가 없습니다.</td></tr>';
-            $('riskBody').innerHTML=groupedRiskTable(riskAfter,(r,i,g)=>`<tr id="risk-${r.id}" class="${i===0?'group-start':''} ${i===g.items.length-1?'group-end':''} ${r._state!=='same'?'row-'+r._state:''}">${i===0?`<td rowspan="${g.items.length}" class="merged-cell">${esc(g.sub)}</td><td rowspan="${g.items.length}" class="merged-cell">${esc(g.act)}</td>`:''}<td class="rh">${esc(r.hazard)}</td><td class="rg"><span class="grade">${gradeLabel(r)}</span></td><td class="rm">${esc(r.improvement_measure)}</td><td class="chg-cell">${chgBadge(r._state,r._origin?.id||r.id)}</td><td><div class="risk-actions"><button class="btn" onclick="startRiskEdit('${r.id}')">수정</button><button class="btn" onclick="removeRisk('${r.id}')">삭제</button></div></td></tr>`)||'<tr><td colspan="7" class="schedule-empty">위험성평가 항목이 없습니다.</td></tr>';
+            $('riskBodyBefore').innerHTML=groupedRiskTable(riskWork,(r,i,g)=>`<tr id="rb-${r.id}" class="${i===0?'group-start':''} ${i===g.items.length-1?'group-end':''} ${r._state?'row-'+r._state:''}">${i===0?`<td rowspan="${g.items.length}" class="merged-cell">${esc(g.sub)}</td><td rowspan="${g.items.length}" class="merged-cell">${esc(g.act)}</td>`:''}<td class="rh">${esc(r.hazard)}</td><td class="rg"><span class="grade">${gradeLabel(r)}</span></td><td class="rm">${esc(r.improvement_measure)}</td><td class="chg-cell">${chgBadge(r._state,r.id)}</td><td><div class="risk-actions">${riskActionBtns(r)}</div></td></tr>`)||'<tr><td colspan="7" class="schedule-empty">등록된 위험성평가가 없습니다.</td></tr>';
+            $('riskBody').innerHTML=groupedRiskTable(riskAfter,(r,i,g)=>`<tr id="risk-${r.id}" class="${i===0?'group-start':''} ${i===g.items.length-1?'group-end':''} ${r._state!=='same'?'row-'+r._state:''}">${i===0?`<td rowspan="${g.items.length}" class="merged-cell">${esc(g.sub)}</td><td rowspan="${g.items.length}" class="merged-cell">${esc(g.act)}</td>`:''}<td>${esc(r.hazard)}</td><td><span class="grade">${gradeLabel(r)}</span></td><td>${esc(r.improvement_measure)}</td><td class="chg-cell">${chgBadge(r._state,r._origin?.id||r.id)}</td></tr>`)||'<tr><td colspan="6" class="schedule-empty">위험성평가 항목이 없습니다.</td></tr>';
             setRiskTab(riskTab);renderHistory()}
-        function setRiskTab(t){riskTab=t;$('riskTabBefore').classList.toggle('active',t==='before');$('riskTabAfter').classList.toggle('active',t==='after');$('riskPaneBefore').classList.toggle('hidden',t!=='before');$('riskPaneAfter').classList.toggle('hidden',t!=='after');$('addRiskBtn').classList.toggle('hidden',t!=='after')}
-        function goRiskAfter(id){closeRiskChange();setRiskTab('after');const tr=$('risk-'+id);if(!tr)return toast('수정 후 표에서는 삭제된 항목입니다.');tr.scrollIntoView({block:'center',behavior:'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
-        function goRiskBefore(id){closeRiskChange();setRiskTab('before');const tr=$('rb-'+id);if(!tr)return;tr.scrollIntoView({block:'center',behavior:'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
+        function setRiskTab(t){riskTab=t;$('riskTabBefore').classList.toggle('active',t==='before');$('riskTabAfter').classList.toggle('active',t==='after');$('riskPaneBefore').classList.toggle('hidden',t!=='before');$('riskPaneAfter').classList.toggle('hidden',t!=='after');$('addRiskBtn').classList.toggle('hidden',t!=='before');if(t!=='before')$('riskAddBox').classList.add('hidden')}
+        function flashRow(tr){tr.scrollIntoView({block:'center',behavior:'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
+        function goRiskAfter(id){closeRiskChange();setRiskTab('after');const tr=$('risk-'+id);if(!tr)return toast('수정 후 표에서는 삭제된 항목입니다.');flashRow(tr)}
+        function goRiskBefore(id){closeRiskChange();setRiskTab('before');const tr=$('rb-'+id);if(tr)flashRow(tr)}
         function riskFieldRow(label,a,b){const diff=(a??'')!==(b??'');return `<tr class="${diff?'diff':''}"><th>${label}</th><td>${esc(a??'-')}</td><td>${b===null?'<span class="muted-txt">삭제</span>':esc(b??'-')}</td></tr>`}
         function showRiskChange(id){const orig=riskAll.find(r=>r.id===id);if(!orig)return;const o=riskOverlay[id],admin=profile?.role==='admin';let state,after=null,note='',afterId=null;
             if(orig.change_type==='added'&&!isRiskOverlay(orig)){state='added';afterId=orig.id;note='회의 중 새로 추가한 위험요인입니다.'}
             else if(o){state=o.change_type==='deleted'||o.is_deleted?'deleted':'modified';if(state==='modified'){after=o;afterId=o.id}note=o.change_summary||o.change_reason||''}
-            else if(orig.change_type==='modified'){state='legacy';after=orig;afterId=orig.id;note=(orig.change_summary||'')+'\n(이전 버전에서 원본을 직접 수정한 항목이라 수정 전 내용은 변경 기록으로만 확인할 수 있습니다.)'}
+            else if(orig.change_type==='modified'){state='legacy';after=orig;afterId=orig.id;note=(orig.change_summary||'')+'\n(5-56 이전에 원본을 직접 수정한 항목이라 수정 전 내용은 변경 기록으로만 확인할 수 있습니다.)'}
             else if(orig.is_deleted){state='deleted';note=orig.change_summary||orig.change_reason||''}
-            const g=r=>r?gradeLabel(r):null,title={modified:'수정된 위험요인',legacy:'수정된 위험요인',deleted:'삭제된 위험요인',added:'추가된 위험요인'}[state];
-            const table=state==='added'?`<table class="chg-table"><tr><th>세부공종</th><td colspan="2">${esc(orig.sub_category||'-')} · ${esc(orig.work_activity||'-')}</td></tr><tr class="diff"><th>위험요인</th><td colspan="2">${esc(orig.hazard)}</td></tr><tr class="diff"><th>등급</th><td colspan="2">${gradeLabel(orig)}</td></tr><tr class="diff"><th>개선대책</th><td colspan="2">${esc(orig.improvement_measure)}</td></tr></table>`
-                :`<table class="chg-table"><thead><tr><th></th><th>수정 전</th><th>수정 후</th></tr></thead><tr><th>세부공종</th><td colspan="2">${esc(orig.sub_category||'-')} · ${esc(orig.work_activity||'-')}</td></tr>${riskFieldRow('위험요인',orig.hazard,state==='deleted'?null:after?.hazard)}${riskFieldRow('등급',gradeLabel(orig),state==='deleted'?null:g(after))}${riskFieldRow('개선대책',orig.improvement_measure,state==='deleted'?null:after?.improvement_measure)}</table>`;
+            else return;
+            const title={modified:'수정된 위험요인',legacy:'수정된 위험요인',deleted:'삭제된 위험요인',added:'추가된 위험요인'}[state];
+            const table=state==='added'?`<table class="chg-table"><tr><th>세부공종</th><td>${esc(orig.sub_category||'-')} · ${esc(orig.work_activity||'-')}</td></tr><tr class="diff"><th>위험요인</th><td>${esc(orig.hazard)}</td></tr><tr class="diff"><th>등급</th><td>${gradeLabel(orig)}</td></tr><tr class="diff"><th>개선대책</th><td>${esc(orig.improvement_measure)}</td></tr></table>`
+                :`<table class="chg-table"><thead><tr><th></th><th>수정 전</th><th>수정 후</th></tr></thead><tr><th>세부공종</th><td colspan="2">${esc(orig.sub_category||'-')} · ${esc(orig.work_activity||'-')}</td></tr>${riskFieldRow('위험요인',orig.hazard,state==='deleted'?null:after?.hazard)}${riskFieldRow('등급',gradeLabel(orig),state==='deleted'?null:(after?gradeLabel(after):null))}${riskFieldRow('개선대책',orig.improvement_measure,state==='deleted'?null:after?.improvement_measure)}</table>`;
             $('riskChangeBody').innerHTML=`<div class="chg-head"><span class="chg-badge ${state} static">${CHG_LABEL[state]}</span><h3>${title}</h3></div>${table}${note?`<div class="chg-note"><b>${state==='deleted'?'삭제 사유':'변경 내용'}</b>${esc(note)}</div>`:''}
-                <div class="chg-actions">${admin&&o?`<button class="pill-btn" onclick="revertRisk('${o.id}')">원래대로 되돌리기</button>`:'<span></span>'}<div>${afterId?`<button class="pill-btn" onclick="goRiskBefore('${state==='added'?'':orig.id}')" ${state==='added'?'disabled':''}>수정 전 표에서 보기</button><button class="pill-btn primary" onclick="goRiskAfter('${afterId}')">수정 후 표에서 보기</button>`:`<button class="pill-btn primary" onclick="goRiskBefore('${orig.id}')">수정 전 표에서 보기</button>`}</div></div>`;
+                <div class="chg-actions">${admin&&o?`<button class="pill-btn" onclick="revertRisk('${o.id}')">원래대로 되돌리기</button>`:'<span></span>'}<div><button class="pill-btn" onclick="goRiskBefore('${orig.id}')">수정 전 표에서 보기</button>${afterId?`<button class="pill-btn primary" onclick="goRiskAfter('${afterId}')">수정 후 표에서 보기</button>`:''}</div></div>`;
             $('riskChangeModal').classList.remove('hidden')}
         function closeRiskChange(){$('riskChangeModal').classList.add('hidden')}
-        async function revertRisk(overlayId){if(!confirm('회의 중 변경을 취소하고 원본으로 되돌릴까요?'))return;try{const res=await api(`/rest/v1/risk_items?id=eq.${overlayId}`,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!res?.length)throw Error('되돌리기가 반영되지 않았습니다.');closeRiskChange();await selectPart(part.company_id);showMeetingStep('risk');toast('원본으로 되돌렸습니다.')}catch(e){toast('되돌리기 실패: '+e.message)}}
+        async function revertRisk(overlayId){if(!confirm('회의 중 변경을 취소하고 원본으로 되돌릴까요?'))return;try{const res=await api(`/rest/v1/risk_items?id=eq.${overlayId}`,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!res?.length)throw Error('되돌리기가 반영되지 않았습니다.');closeRiskChange();await selectPart(part.company_id);toast('원본으로 되돌렸습니다.')}catch(e){toast('되돌리기 실패: '+e.message)}}
         function gradeCode(g){return g.startsWith('상')?'high':g.startsWith('중')?'medium':'low'}
-        function startRiskEdit(id){if(profile?.role!=='admin')return toast('업체 계정은 회의 결과를 조회만 할 수 있습니다.');const r=riskAfter.find(x=>x.id===id),tr=$('risk-'+id);if(!r||!tr)return;const cur=gradeLabel(r).startsWith('상')?'상':gradeLabel(r).startsWith('중')?'중':'하';
-            tr.querySelector('.rh').innerHTML=`<textarea class="risk-edit">${esc(r.hazard)}</textarea>`;tr.querySelector('.rg').innerHTML=`<select class="risk-grade-select">${riskEditGrades.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('')}</select>`;tr.querySelector('.rm').innerHTML=`<textarea class="risk-edit">${esc(r.improvement_measure)}</textarea>`;tr.querySelector('.risk-actions').innerHTML=`<button class="btn primary" onclick="saveRiskEdit('${id}')">저장</button><button class="btn" onclick="renderRisk()">취소</button>`}
-        async function saveRiskEdit(id){const r=riskAfter.find(x=>x.id===id),tr=$('risk-'+id);if(!r||!tr)return;const hazard=tr.querySelector('.rh textarea').value.trim(),grade=tr.querySelector('.rg select').value,measure=tr.querySelector('.rm textarea').value.trim();if(!hazard||!measure)return toast('위험요인과 개선대책을 입력해주세요.');
-            const base=r._origin||r,changes=[];const g0=gradeLabel(base);
-            if((base.hazard||'')!==hazard)changes.push(`위험요인: ${base.hazard||'-'} → ${hazard}`);if(!g0.startsWith(grade))changes.push(`등급: ${g0} → ${grade}`);if((base.improvement_measure||'')!==measure)changes.push(`개선대책: ${base.improvement_measure||'-'} → ${measure}`);
-            const now=new Date().toISOString(),gradeChanged=!gradeLabel(r).startsWith(grade),content={hazard,improvement_measure:measure,...(gradeChanged?{source_rating:grade,current_grade:gradeCode(grade)}:{})};
+        // 수정 전 표의 행(원본 또는 추가 항목)을 편집합니다. 원본은 바뀌지 않고 수정본(overlay)이 저장됩니다.
+        function startRiskEdit(id){if(profile?.role!=='admin')return toast('업체 계정은 회의 결과를 조회만 할 수 있습니다.');const r=riskWork.find(x=>x.id===id),tr=$('rb-'+id);if(!r||!tr)return;const cur=r._ov&&r._state==='modified'?r._ov:r,g=gradeLabel(cur),cg=g.startsWith('상')?'상':g.startsWith('중')?'중':'하';
+            tr.querySelector('.rh').innerHTML=`<textarea class="risk-edit">${esc(cur.hazard)}</textarea>`;tr.querySelector('.rg').innerHTML=`<select class="risk-grade-select">${riskEditGrades.map(x=>`<option ${x===cg?'selected':''}>${x}</option>`).join('')}</select>`;tr.querySelector('.rm').innerHTML=`<textarea class="risk-edit">${esc(cur.improvement_measure)}</textarea>`;tr.querySelector('.risk-actions').innerHTML=`<button class="btn primary" onclick="saveRiskEdit('${id}')">저장</button><button class="btn" onclick="renderRisk()">취소</button>`;tr.querySelector('.rh textarea').focus()}
+        async function saveRiskEdit(id){const r=riskWork.find(x=>x.id===id),tr=$('rb-'+id);if(!r||!tr)return;const hazard=tr.querySelector('.rh textarea').value.trim(),grade=tr.querySelector('.rg select').value,measure=tr.querySelector('.rm textarea').value.trim();if(!hazard||!measure)return toast('위험요인과 개선대책을 입력해주세요.');
+            const now=new Date().toISOString();
             try{
-                if(r._state==='same'){if(!changes.length)return toast('변경된 내용이 없습니다.');
-                    await api('/rest/v1/risk_items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({meeting_id:r.meeting_id,company_id:r.company_id,origin_risk_item_id:r.id,work_category:r.work_category,sub_category:r.sub_category,work_activity:r.work_activity,hazard:r.hazard,source_rating:r.source_rating,current_grade:r.current_grade,improvement_measure:r.improvement_measure,...content,source_type:'manual',sort_order:r.sort_order,is_deleted:false,change_type:'modified',change_summary:changes.join('\n'),change_reason:'회의 중 수정',created_by:profile.id,updated_by:profile.id})})}
-                else if(r._state==='modified'&&!changes.length){await api(`/rest/v1/risk_items?id=eq.${r.id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}})}
-                else await api(`/rest/v1/risk_items?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({...content,...(r._state==='added'?{}:{change_summary:changes.join('\n')||r.change_summary}),updated_by:profile.id,updated_at:now})});
-                await selectPart(part.company_id);showMeetingStep('risk');toast('수정내용을 저장했습니다. 원본은 수정 전 표에 그대로 남아 있습니다.')}catch(e){toast('수정 저장 실패: '+e.message)}}
-        async function removeRisk(id){if(profile?.role!=='admin')return toast('업체 계정은 회의 결과를 조회만 할 수 있습니다.');const r=riskAfter.find(x=>x.id===id);if(!r)return;
-            if(r._state==='added'){if(!confirm('회의 중 추가한 위험요인을 삭제할까요?'))return;try{await api(`/rest/v1/risk_items?id=eq.${id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(e){await api(`/rest/v1/risk_items?id=eq.${id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_deleted:true,updated_by:profile.id,updated_at:new Date().toISOString()})})}await selectPart(part.company_id);showMeetingStep('risk');return toast('추가 항목을 삭제했습니다.')}
+                if(r._state==='added'){const gc=!gradeLabel(r).startsWith(grade);await api(`/rest/v1/risk_items?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({hazard,improvement_measure:measure,...(gc?{source_rating:grade,current_grade:gradeCode(grade)}:{}),updated_by:profile.id,updated_at:now})})}
+                else{
+                    const g0=gradeLabel(r),gradeSame=g0.startsWith(grade),changes=[];
+                    if((r.hazard||'')!==hazard)changes.push(`위험요인: ${r.hazard||'-'} → ${hazard}`);if(!gradeSame)changes.push(`등급: ${g0} → ${grade}`);if((r.improvement_measure||'')!==measure)changes.push(`개선대책: ${r.improvement_measure||'-'} → ${measure}`);
+                    const content={hazard,improvement_measure:measure,source_rating:gradeSame?r.source_rating:grade,current_grade:gradeSame?r.current_grade:gradeCode(grade)};
+                    if(r._state==='legacy'){await api(`/rest/v1/risk_items?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({hazard,improvement_measure:measure,...(gradeSame?{}:{source_rating:grade,current_grade:gradeCode(grade)}),updated_by:profile.id,updated_at:now})})}
+                    else if(r._ov){if(!changes.length)await api(`/rest/v1/risk_items?id=eq.${r._ov.id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});else await api(`/rest/v1/risk_items?id=eq.${r._ov.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({...content,is_deleted:false,deleted_at:null,deleted_by:null,change_type:'modified',change_summary:changes.join('\n'),change_reason:'회의 중 수정',updated_by:profile.id,updated_at:now})})}
+                    else{if(!changes.length)return toast('변경된 내용이 없습니다.');await api('/rest/v1/risk_items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({meeting_id:r.meeting_id,company_id:r.company_id,origin_risk_item_id:r.id,work_category:r.work_category,sub_category:r.sub_category,work_activity:r.work_activity,...content,source_type:'manual',sort_order:r.sort_order,is_deleted:false,change_type:'modified',change_summary:changes.join('\n'),change_reason:'회의 중 수정',created_by:profile.id,updated_by:profile.id})})}
+                }
+                await selectPart(part.company_id);toast('저장했습니다. 원본은 그대로 남고 수정 후 표에 반영됩니다.')}catch(e){toast('수정 저장 실패: '+e.message)}}
+        async function removeRisk(id){if(profile?.role!=='admin')return toast('업체 계정은 회의 결과를 조회만 할 수 있습니다.');const r=riskWork.find(x=>x.id===id);if(!r)return;
+            if(r._state==='added'){if(!confirm('회의 중 추가한 위험요인을 삭제할까요?'))return;try{await api(`/rest/v1/risk_items?id=eq.${id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(e){await api(`/rest/v1/risk_items?id=eq.${id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_deleted:true,updated_by:profile.id,updated_at:new Date().toISOString()})})}await selectPart(part.company_id);return toast('추가 항목을 삭제했습니다.')}
             let reason=prompt('삭제 사유를 입력해주세요.');if(reason===null)return;reason=reason.trim();if(!reason)return toast('삭제 사유를 입력해주세요.');
-            const base=r._origin||r,now=new Date().toISOString();
-            try{if(r._state==='same')await api('/rest/v1/risk_items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({meeting_id:base.meeting_id,company_id:base.company_id,origin_risk_item_id:base.id,work_category:base.work_category,sub_category:base.sub_category,work_activity:base.work_activity,hazard:base.hazard,source_rating:base.source_rating,current_grade:base.current_grade,improvement_measure:base.improvement_measure,source_type:'manual',sort_order:base.sort_order,is_deleted:true,deleted_at:now,deleted_by:profile.id,change_type:'deleted',change_summary:reason,change_reason:reason,created_by:profile.id,updated_by:profile.id})});
-                else await api(`/rest/v1/risk_items?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({...(r._origin?{hazard:base.hazard,source_rating:base.source_rating,current_grade:base.current_grade,improvement_measure:base.improvement_measure}:{}),is_deleted:true,deleted_at:now,deleted_by:profile.id,change_type:'deleted',change_summary:reason,change_reason:reason,updated_by:profile.id,updated_at:now})});
-                await selectPart(part.company_id);showMeetingStep('risk');toast('삭제했습니다. 원본은 수정 전 표에 남아 있습니다.')}catch(e){toast('위험요인 삭제 실패: '+e.message)}}
+            const now=new Date().toISOString(),del={hazard:r.hazard,source_rating:r.source_rating,current_grade:r.current_grade,improvement_measure:r.improvement_measure,is_deleted:true,deleted_at:now,deleted_by:profile.id,change_type:'deleted',change_summary:reason,change_reason:reason,updated_by:profile.id};
+            try{if(r._ov)await api(`/rest/v1/risk_items?id=eq.${r._ov.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({...del,updated_at:now})});
+                else if(r._state==='legacy')await api(`/rest/v1/risk_items?id=eq.${r.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_deleted:true,deleted_at:now,deleted_by:profile.id,change_type:'deleted',change_summary:reason,change_reason:reason,updated_by:profile.id,updated_at:now})});
+                else await api('/rest/v1/risk_items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...del,meeting_id:r.meeting_id,company_id:r.company_id,origin_risk_item_id:r.id,work_category:r.work_category,sub_category:r.sub_category,work_activity:r.work_activity,source_type:'manual',sort_order:r.sort_order,created_by:profile.id})});
+                await selectPart(part.company_id);toast('삭제 표시했습니다. 원본은 수정 전 표에 남아 있습니다.')}catch(e){toast('위험요인 삭제 실패: '+e.message)}}
         function showRiskAdd() {
             if (profile?.role !== 'admin') return toast('업체 계정은 회의 결과를 조회만 할 수 있습니다.');
             let box = $('riskAddBox'), subs = [...new Set(risks.map(r=>r.sub_category).filter(Boolean))], acts = [...new Set(risks.map(r=>r.work_activity).filter(Boolean))];
@@ -2962,7 +2964,7 @@ ${target.meeting_date} · ${target.title}
             if (!e.target.checked) localStorage.removeItem('riskMeetingSavedPassword')
         });
         loadSavedLogin();
-        $('addRiskBtn').onclick = () => { setRiskTab('after'); showRiskAdd() };
+        $('addRiskBtn').onclick = () => { setRiskTab('before'); showRiskAdd() };
         $('ptwToggle').onclick = () => setPtwOpen($('ptwPanel').classList.contains('collapsed'));
         $('addMeetingBtn').addEventListener('click', showMeetingAdd);
         $('cancelMeetingBtn').addEventListener('click', hideMeetingAdd);
