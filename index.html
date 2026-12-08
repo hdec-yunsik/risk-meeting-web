@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>위험성평가 회의관리 5-61 통합</title>
+    <title>위험성평가 회의관리 5-62 통합</title>
     <style>
         :root {
             --navy: #07192c;
@@ -1333,7 +1333,7 @@
         .chg-table tr.diff td:last-child{background:#fffbeb;font-weight:800}
         .chg-note{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f8fafc;white-space:pre-wrap;font-size:13px;line-height:1.6}.chg-note b{display:block;margin-bottom:4px;color:#334155}
         .chg-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}.chg-actions>div{display:flex;gap:8px}
-        /* ===== 5-60 화살표 공정표 ===== */
+        /* ===== 5-60~62 화살표 공정표 ===== */
         .gt-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:13px;border:2px solid #475569}
         .gt-table col.gc-major{width:100px}.gt-table col.gc-detail{width:140px}
         .gt-table th{background:#e8eef6;color:#1e293b;font-size:12px;font-weight:900;padding:10px 4px;border:1.5px solid #64748b;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1394,6 +1394,8 @@
         .chg-x{border:0;border-radius:0 999px 999px 0;padding:4px 7px 4px 4px;font-size:11.5px;font-weight:900;cursor:pointer;line-height:1}
         .chg-x.modified,.chg-x.legacy{background:#fde68a;color:#92400e}.chg-x.deleted{background:#fecaca;color:#b91c1c}.chg-x.added{background:#bbf7d0;color:#166534}
         .chg-x:hover{filter:brightness(.92)}
+        .partner-view-only #riskBodyBefore .risk-actions{display:none}
+        .partner-view-only #riskPaneBefore th:last-child,.partner-view-only #riskBodyBefore td:last-child:not(.chg-cell){display:none}
         body.meeting-memo-open #meetingPage .gt-table col.gc-major{width:80px}
         body.meeting-memo-open #meetingPage .gt-table col.gc-detail{width:110px}
         body.meeting-memo-open #meetingPage .gt-table th{font-size:11px;padding:8px 2px}
@@ -1430,7 +1432,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </section>
     <div id="app" class="hidden">
         <header class="top">
-            <div class="brand">위험성평가 회의관리<small>5-61 INTEGRATED</small></div>
+            <div class="brand">위험성평가 회의관리<small>5-62 INTEGRATED</small></div>
             <nav class="nav"><button data-page="list">회의 목록</button><button data-page="material">자료 등록</button><button data-page="meeting" class="active">회의 진행</button></nav><span id="userName"></span><button id="logout" class="btn">로그아웃</button>
         </header>
         <section id="listPage" class="page">
@@ -2025,7 +2027,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 try { await importRiskExcel(file, attachmentRows?.[0]?.id || null) }
                 catch (e) {
                     showImportState('등록 실패: ' + e.message, true);
-                    // 분석에 실패한 파일은 등록하지 않은 상태로 되돌립니다.
                     try {
                         await fetch(`${BASE}/storage/v1/object/${BUCKET}/${path}`, { method: 'DELETE', headers: { apikey: KEY, Authorization: 'Bearer ' + session.access_token } });
                         if (attachmentRows?.[0]?.id) await api(`/rest/v1/attachments?id=eq.${attachmentRows[0].id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
@@ -2243,10 +2244,18 @@ ${target.meeting_date} · ${target.title}
             part = parts.find(p => p.company_id === cid);
             $('meetingCompanyTitle').textContent = `${part.companies.company_name} (${meeting.meeting_type==='weekly'?'주간':'월간'}) 위험성평가 회의`;
             renderParts();
-            [risks, checks, files] = await Promise.all([api(`/rest/v1/risk_items?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*&order=sort_order.asc,created_at.asc`), api(`/rest/v1/field_checks?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*,risk_items(*)`), api(`/rest/v1/attachments?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*&order=created_at.desc`)]);
-            let f = await api(`/rest/v1/company_findings?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*`);
-            finding = f[0] || null;
+            // 5-62: 한 조회가 실패해도 나머지(위험성평가·공정표)는 표시되도록 개별 처리
+            const settled = await Promise.allSettled([
+                api(`/rest/v1/risk_items?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*&order=sort_order.asc,created_at.asc`),
+                api(`/rest/v1/field_checks?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*,risk_items(*)`),
+                api(`/rest/v1/attachments?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*&order=created_at.desc`),
+                api(`/rest/v1/company_findings?meeting_id=eq.${meeting.id}&company_id=eq.${cid}&select=*`)
+            ]);
+            const val = (i, name) => { if (settled[i].status === 'fulfilled') return settled[i].value || []; console.error(`[회의진행] ${name} 조회 실패`, settled[i].reason); toast(`${name}을(를) 불러오지 못했습니다: ${settled[i].reason?.message || ''}`); return [] };
+            risks = val(0, '위험성평가'); checks = val(1, '이행결과'); files = val(2, '첨부파일');
+            finding = val(3, '회의결과')[0] || null;
             riskAll = risks; buildRiskViews();
+            if (profile?.role !== 'admin') riskTab = 'after';
             await loadMeetingSchedules();
             await renderAll()
         }
@@ -2261,7 +2270,7 @@ ${target.meeting_date} · ${target.title}
         function mergeLegacyActivityFragments(values){const out=[];let buffer='',depth=0;for(const raw of values||[]){const piece=String(raw??'').trim();if(!piece)continue;if(!buffer){buffer=piece;depth=(piece.match(/\(/g)||[]).length-(piece.match(/\)/g)||[]).length;if(depth<=0){out.push(buffer);buffer='';depth=0}}else{buffer+=`, ${piece}`;depth+=(piece.match(/\(/g)||[]).length-(piece.match(/\)/g)||[]).length;if(depth<=0){out.push(buffer);buffer='';depth=0}}}if(buffer)out.push(buffer);return out}
         function normalizeActivityList(r){return mergeLegacyActivityFragments(Array.isArray(r.work_activities)?r.work_activities:[])}
         function normalizeResourceDays(r,key){const defaults=scheduleWeekDates((materialMeeting||meeting).meeting_date),arr=Array.isArray(r[key])?r[key]:[];return defaults.map((d,i)=>{const src=arr[i]||{},items=src.items&&typeof src.items==='object'?{...src.items}:{};if(!Object.keys(items).length&&src.value)items['기타']=String(src.value);return{date:d.date,label:d.label,value:src.value||'',items}})}
-        /* ===== 5-60 차주 공정표: 세부공종 1행 화살표 간트(일요일 제외) · 공종별 색상 · 상주/투입/철수 ===== */
+        /* ===== 5-62 차주 공정표: 세부공종 1행 화살표 간트(일요일 제외) · 공종별 색상 · 상주/투입/철수 ===== */
         const ICON={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
         const SCH_PALETTE=['#2563eb','#059669','#d97706','#7c3aed','#dc2626','#0891b2','#db2777','#65a30d'];
         const RES_SUB=[['stay','상주'],['inn','투입'],['out','철수']];
@@ -2348,12 +2357,16 @@ ${target.meeting_date} · ${target.title}
             try{const res=await api(`/rest/v1/work_schedules?meeting_id=eq.${c.meetingId}&company_id=eq.${c.companyId}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({equipment_days:pack(D.eq),workforce_days:pack(D.wf),updated_by:profile.id,updated_at:new Date().toISOString()})});if(!res?.length)throw Error('반영된 행이 없습니다(권한 확인 필요)');scheduleDraft=null;await reloadSchedule(ctx);toast('장비·인원 현황을 저장했습니다.')}catch(e){alert('장비·인원 저장 실패\n\n'+e.message)}}
         function renderSchedule(ctx){const c=schCtx(ctx),box=$(c.box),act=$(c.actions);if(act)act.innerHTML='';if(!box)return;
             if(ctx==='partner'&&scheduleError){box.innerHTML=`<div class="sch-empty-state err"><b>공정표를 불러오지 못했습니다.</b><span>${esc(scheduleError)}</span></div>`;return}
+            if(ctx==='meeting'&&meetingScheduleError){box.innerHTML=`<div class="sch-empty-state err"><b>공정표를 불러오지 못했습니다.</b><span>${esc(meetingScheduleError)}</span></div>`;return}
             box.innerHTML=scheduleViewHtml(ctx)}
         function renderPartnerSchedules(){renderSchedule('partner')}
         function renderMeetingSchedules(){if(!meeting||!part)return;renderSchedule('meeting')}
         async function loadPartnerSchedules(){if(!materialMeeting)return;try{partnerSchedules=await fetchSchedules(materialMeeting.id,profile.company_id);scheduleError=''}catch(e){partnerSchedules=[];scheduleError=e.message}renderPartnerSchedules()}
-        /* ---------- PTW → 공정표: 양식 열 위치 자동 인식 (5-61) ---------- */
-        const PTW_SKIP_RE=/^(작업환경|기상조건|MSDS)$|질병/i;
+        let meetingScheduleError='';
+        async function loadMeetingSchedules(){if(!meeting||!part)return;try{meetingSchedules=await fetchSchedules(meeting.id,part.company_id);meetingScheduleError=''}catch(e){meetingSchedules=[];meetingScheduleError=e.message;console.error('[차주 공정표 조회 실패]',e)}renderMeetingSchedules()}
+        /* ---------- PTW → 공정표: 양식 열 위치 자동 인식 ---------- */
+        // 공정표에서 제외할 공통 관리항목 (공백 제거 후 비교)
+        const PTW_SKIP_RE=/^(작업환경|기상조건|MSDS|신호및유도작업)$|질병/i;
         function ptwEquipSet(rows){const T=cleanExcelText,set=new Set();let ec=-1,qc=-1,hi=-1;for(let i=0;i<rows.length;i++){const hr=(rows[i]||[]).map(T),e=hr.indexOf('장비명');if(e>=0){ec=e;qc=hr.findIndex((x,j)=>j>e&&/대수|수량/.test(x));hi=i;break}}
             if(ec<0)return set;for(let i=hi+1;i<rows.length;i++){const r=rows[i]||[],first=T(r[0]).replace(/\s/g,'');if(first==='작업인원'||first==='작업위험성평가')break;const name=T(r[ec]),q=qc>=0?parseFloat(String(T(r[qc])).replace(/,/g,''))||0:1;if(first&&name&&name!=='-'&&q>0)set.add(first)}return set}
         function extractPtwSchedule(rows){const T=cleanExcelText;let h=-1,dc=-1;for(let i=0;i<rows.length;i++){const r=(rows[i]||[]).map(T);if(r[0]==='작업공종'){const j=r.indexOf('세부공종');if(j>0){h=i;dc=j;break}}}if(h<0)return[];
@@ -2375,7 +2388,6 @@ ${target.meeting_date} · ${target.title}
             card.ondragover=e=>{e.preventDefault();card.classList.add('drag-over')};card.ondragleave=e=>{if(!card.contains(e.relatedTarget))card.classList.remove('drag-over')};
             card.ondrop=e=>{e.preventDefault();card.classList.remove('drag-over');const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(!f)return toast('이미지 파일만 등록할 수 있습니다.');uploadPartnerFile(f,'field_check',id).catch(err=>{setMaterialStatus('error','업로드 실패');toast('사진 등록 실패: '+err.message)})}})}
         window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
-        async function loadMeetingSchedules(){try{meetingSchedules=await fetchSchedules(meeting.id,part.company_id)}catch(e){meetingSchedules=[]}renderMeetingSchedules()}
         function setPtwOpen(open) {
             $('ptwPanel').classList.toggle('collapsed', !open);
             $('ptwToggle').textContent = open ? '접기 ▲' : '펼치기 ▼';
@@ -2414,11 +2426,9 @@ ${target.meeting_date} · ${target.title}
             return checks.filter(c => c.risk_item_id === rid && c.result === res).length
         }
         async function renderAll() {
-            renderMeetingSchedules();
-            await renderField();
-            renderRisk();
-            await renderFinding();
-            await renderNext()
+            // 5-62: 각 화면을 독립적으로 그려 한 곳의 오류가 다른 STEP을 막지 않게 합니다.
+            const steps = [['차주 공정표', () => renderMeetingSchedules()], ['위험성평가', () => renderRisk()], ['이행결과', () => renderField()], ['회의결과', () => renderFinding()], ['차주 점검', () => renderNext()]];
+            for (const [name, fn] of steps) { try { await fn() } catch (e) { console.error(`[회의진행] ${name} 표시 오류`, e) } }
         }
         async function renderField() {
             let h = '';
@@ -2576,7 +2586,7 @@ ${target.meeting_date} · ${target.title}
                     hazard = cleanExcelText(r[col.haz]),
                     // 당사 PTW 양식의 평가등급은 U:W 병합영역에 있으며 실제 값은 U열에 저장됩니다.
                     // 업체별 병합 상태 차이를 고려해 U, V, W 순서로 한글 등급을 탐색합니다.
-                    // 5-61: 업체별 양식 차이 대응 - 위험요인~저감대책 사이에서 '상(A)' 형식 등급을 찾고, 없으면 기존 U:W 확인
+                    // 업체별 양식 차이 대응: 위험요인~저감대책 사이에서 '상(A)' 형식 등급을 찾고, 없으면 기존 U:W 확인
                     gradeCandidates = [...r.slice(col.haz + 1, col.measure), r[20], r[21], r[22]].map(cleanExcelText),
                     grade = gradeCandidates.find(v => /^(상|중|하)\s*\([A-F]\)$/.test(v)) || gradeCandidates.find(v => /^(상|중|하)$/.test(v)) || '',
                     measure = cleanExcelText(r[col.measure]);
