@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>위험성평가 회의관리 5-62 통합</title>
+    <title>위험성평가 회의관리 5-63 통합</title>
     <style>
         :root {
             --navy: #07192c;
@@ -1403,6 +1403,12 @@
         #meetingPage main,#scheduleAccordion,.gv-wrap{min-width:0}
         #scheduleAccordion .gv-wrap{overflow-x:hidden}
         @media(max-width:1100px){.ae-head{display:none}.ae-row{grid-template-columns:1fr 1fr 34px}.ae-days{grid-column:1/-1;grid-row:2}}
+        /* ===== 5-63 동기화 표시 ===== */
+        .sync-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+        .sync-dot{color:#047857;font-weight:900}
+        .sync-time{color:#64748b;font-size:12px;font-weight:800}
+        .sync-btn{margin-left:auto;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;cursor:pointer}
+        .sync-btn:hover{background:#dbeafe}.sync-btn:disabled{opacity:.6;cursor:wait}
     </style>
 
 
@@ -1432,7 +1438,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </section>
     <div id="app" class="hidden">
         <header class="top">
-            <div class="brand">위험성평가 회의관리<small>5-62 INTEGRATED</small></div>
+            <div class="brand">위험성평가 회의관리<small>5-63 INTEGRATED</small></div>
             <nav class="nav"><button data-page="list">회의 목록</button><button data-page="material">자료 등록</button><button data-page="meeting" class="active">회의 진행</button></nav><span id="userName"></span><button id="logout" class="btn">로그아웃</button>
         </header>
         <section id="listPage" class="page">
@@ -1506,7 +1512,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div id="companies"></div>
                 </aside>
                 <main>
-                    <div style="color:#047857;font-weight:900;margin-bottom:8px">● DB 연결됨</div>
+                    <div class="sync-bar"><span class="sync-dot">● DB 연결됨</span><span id="syncTime" class="sync-time"></span><button id="refreshMeetingBtn" class="sync-btn" type="button" title="업체가 등록한 최신 자료를 다시 불러옵니다">⟳ 새로고침</button></div>
                     <div class="steps"><button class="step active" data-view="schedule"><small>STEP 01</small>차주 공정표</button><button class="step" data-view="field"><small>STEP 02</small>전주 이행여부</button><button class="step" data-view="risk"><small>STEP 03</small>금주 위험성평가</button><button class="step" data-view="next"><small>STEP 04</small>차주 점검 지정</button></div>
                     <div class="meeting-hero"><b id="meetingLabel" style="color:#047857"></b>
                         <h1 id="meetingCompanyTitle"></h1>
@@ -1623,10 +1629,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 </main>
             </div>
         </section>
-        <aside id="meetingMemoDrawer" class="meeting-memo-drawer" aria-hidden="true">
+        <aside id="meetingMemoDrawer" class="meeting-memo-drawer">
             <button id="meetingMemoTab" class="meeting-memo-tab" type="button">회의 메모</button>
-            <div class="meeting-memo-head"><span>차주 작업 관련 공지사항 · 회의 메모</span><button id="meetingMemoClose" class="meeting-memo-close" type="button">닫기 ×</button></div>
-            <div class="meeting-memo-body">
+            <div class="meeting-memo-head" inert><span>차주 작업 관련 공지사항 · 회의 메모</span><button id="meetingMemoClose" class="meeting-memo-close" type="button">닫기 ×</button></div>
+            <div class="meeting-memo-body" inert>
                 <p class="meeting-memo-help">회의 중 논의되는 내용과 차주 공지사항을 기록할 수 있습니다. 입력 내용은 자동 저장됩니다.</p>
                 <textarea id="meetingMemoText" placeholder="회의 중 나온 내용, 차주 작업 관련 공지사항 등을 입력해주세요."></textarea>
                 <div id="meetingMemoStatus" class="meeting-memo-status">저장 대기</div>
@@ -2257,7 +2263,8 @@ ${target.meeting_date} · ${target.title}
             riskAll = risks; buildRiskViews();
             if (profile?.role !== 'admin') riskTab = 'after';
             await loadMeetingSchedules();
-            await renderAll()
+            await renderAll();
+            markMeetingSync()
         }
 
         const DAY_COLS = [15,18,20,24,27,32,35];
@@ -2388,6 +2395,39 @@ ${target.meeting_date} · ${target.title}
             card.ondragover=e=>{e.preventDefault();card.classList.add('drag-over')};card.ondragleave=e=>{if(!card.contains(e.relatedTarget))card.classList.remove('drag-over')};
             card.ondrop=e=>{e.preventDefault();card.classList.remove('drag-over');const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(!f)return toast('이미지 파일만 등록할 수 있습니다.');uploadPartnerFile(f,'field_check',id).catch(err=>{setMaterialStatus('error','업로드 실패');toast('사진 등록 실패: '+err.message)})}})}
         window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+        /* ===== 5-63 회의진행 최신화: 수동/탭 복귀/주기적 새로고침 ===== */
+        let meetingRefreshing = false, lastMeetingSync = 0;
+        function meetingEditing() {
+            return !!scheduleDraft || !!document.querySelector('#riskBodyBefore textarea.risk-edit') || !$('riskAddBox').classList.contains('hidden');
+        }
+        function markMeetingSync() {
+            lastMeetingSync = Date.now();
+            const t = new Date();
+            if ($('syncTime')) $('syncTime').textContent = `최근 갱신 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`;
+        }
+        async function refreshMeetingData(manual = false) {
+            if (meetingRefreshing || !meeting || !part || !session) return;
+            if (!manual && (meetingEditing() || !$('meetingPage').classList.contains('active') || document.hidden)) return;
+            if (manual && meetingEditing() && !confirm('편집 중인 내용이 있습니다. 저장하지 않고 새로고침할까요?')) return;
+            meetingRefreshing = true;
+            const btn = $('refreshMeetingBtn'), y = window.scrollY;
+            if (btn) { btn.disabled = true; btn.textContent = '⟳ 갱신중...' }
+            try {
+                scheduleDraft = null;
+                parts = await api(`/rest/v1/meeting_companies?meeting_id=eq.${meeting.id}&select=*,companies(*)&order=presentation_order.asc`);
+                await selectPart(part.company_id);
+                window.scrollTo(0, y);
+                if (manual) toast('최신 자료를 불러왔습니다.');
+            } catch (e) {
+                if (manual) toast('새로고침 실패: ' + e.message);
+                console.warn('[회의진행 자동갱신 실패]', e);
+            } finally {
+                meetingRefreshing = false;
+                if (btn) { btn.disabled = false; btn.textContent = '⟳ 새로고침' }
+            }
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastMeetingSync > 15000) refreshMeetingData(false) });
+        setInterval(() => { if (Date.now() - lastMeetingSync > 55000) refreshMeetingData(false) }, 60000);
         function setPtwOpen(open) {
             $('ptwPanel').classList.toggle('collapsed', !open);
             $('ptwToggle').textContent = open ? '접기 ▲' : '펼치기 ▼';
@@ -2876,7 +2916,7 @@ ${target.meeting_date} · ${target.title}
                     cls = done ? 'done-data' : !has ? 'pending-empty' : '';
                 return `<button class="material-meeting ${cls}" data-id="${m.id}" onclick="selectMaterial('${m.id}')"><span class="state-label">${label}</span>${m.meeting_date}(${wd(m.meeting_date)})<br>${m.title}</button>`
             }).join('');
-            if (!materialMeeting && meetings[0]) selectMaterial(meetings[0].id)
+            if (!materialMeeting && (meeting || meetings[0])) selectMaterial((meeting || meetings[0]).id)
         }
         async function selectMaterial(id) {
             materialMeeting = meetings.find(m => m.id === id);
@@ -3053,7 +3093,7 @@ ${target.meeting_date} · ${target.title}
         }
         function setMeetingMemoOpen(open) {
             $('meetingMemoDrawer').classList.toggle('open', open);
-            $('meetingMemoDrawer').setAttribute('aria-hidden', String(!open));
+            document.querySelectorAll('#meetingMemoDrawer .meeting-memo-head, #meetingMemoDrawer .meeting-memo-body').forEach(el => el.inert = !open);
             $('meetingMemoTab').textContent = open ? '메모 닫기' : '회의 메모';
             document.body.classList.toggle('meeting-memo-open', open);
         }
@@ -3095,6 +3135,7 @@ ${target.meeting_date} · ${target.title}
         });
         loadSavedLogin();
         $('addRiskBtn').onclick = () => { setRiskTab('before'); showRiskAdd() };
+        $('refreshMeetingBtn').onclick = () => refreshMeetingData(true);
         $('ptwToggle').onclick = () => setPtwOpen($('ptwPanel').classList.contains('collapsed'));
         $('addMeetingBtn').addEventListener('click', showMeetingAdd);
         $('cancelMeetingBtn').addEventListener('click', hideMeetingAdd);
